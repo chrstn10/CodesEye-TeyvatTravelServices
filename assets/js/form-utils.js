@@ -1,4 +1,9 @@
-/* Helpers shared by the Booking and Inquiry forms */
+/**
+ * PHForms: helpers shared by the Booking, Inquiry, Log in and Sign up forms.
+ *
+ * Formatting, validation, inline errors, phone and date fields, JSON calls
+ * to the PHP backend, and saving drafts between steps.
+ */
 window.PHForms = (function () {
   "use strict";
 
@@ -6,7 +11,7 @@ window.PHForms = (function () {
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
 
-  // Date object -> "MM/DD/YYYY"
+  // Date object -> "MM/DD/YYYY".
   function formatDate(d) {
     return pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + "/" + d.getFullYear();
   }
@@ -55,7 +60,7 @@ window.PHForms = (function () {
   // Shows a valid number the same way every time: 0912 345 6789 / +63 912 345 6789
   function formatPhone(value) {
     var d = phoneDigits(value);
-    var local = d.replace(/^\+?63/, "").replace(/^0/, ""); // 9XXXXXXXXX
+    var local = d.replace(/^\+?63/, "").replace(/^0/, ""); // 10 digits starting with 9.
     var spaced = local.slice(0, 3) + " " + local.slice(3, 6) + " " + local.slice(6);
     return /^0/.test(d) ? "0" + spaced : "+63 " + spaced;
   }
@@ -83,6 +88,7 @@ window.PHForms = (function () {
     return s.replace(/\D/g, "").replace(/^63/, "").replace(/^0/, "").replace(/^9/, "");
   }
 
+  /** Reformats a phone field as "(+63) 9XX-XXX-XXXX" while keeping the caret in place. */
   function fixPhone(input, e) {
     var caret = input.selectionStart == null ? input.value.length : input.selectionStart;
     var d = phoneRest(input.value).slice(0, 9);
@@ -111,6 +117,7 @@ window.PHForms = (function () {
     }
   }
 
+  /** Applies the phone format to a field now and on every edit, focus and blur. */
   function setupPhoneField(input) {
     fixPhone(input);
     input.addEventListener("input", function (e) { fixPhone(input, e); });
@@ -147,7 +154,7 @@ window.PHForms = (function () {
     }
   }
 
-  // fields: { key: inputElement }, errors: { key: "message" }
+  // Shows each message under its field. fields: { key: input }, errors: { key: "message" }.
   function showErrors(fields, errors) {
     Object.keys(fields).forEach(function (key) {
       if (errors[key]) setError(fields[key], errors[key]);
@@ -163,7 +170,7 @@ window.PHForms = (function () {
 
   /* ---------- "Submitted" step: countdown and back to the homepage ---------- */
 
-  var HOME_URL = "index.html";
+  var HOME_URL = (window.PH_ROOT || "") + "index.php";
 
   // Already on the homepage: close the pop-up and go to the top.
   // Anywhere else: go to the homepage.
@@ -241,7 +248,7 @@ window.PHForms = (function () {
       var current = parseDate(text.value);
       if (current) native.value = current.getFullYear() + "-" + pad(current.getMonth() + 1) + "-" + pad(current.getDate());
       if (typeof native.showPicker === "function") {
-        try { native.showPicker(); return; } catch (err) { /* fall through */ }
+        try { native.showPicker(); return; } catch (err) { /* showPicker() not allowed: just focus the text field. */ }
       }
       text.focus();
     });
@@ -257,6 +264,59 @@ window.PHForms = (function () {
     });
   }
 
+  /* ---------- Talking to the PHP backend ---------- */
+
+  // Site root ("" or "../"), set by PHP as window.PH_ROOT.
+  function root() {
+    return window.PH_ROOT || "";
+  }
+
+  /** The page's CSRF token, from <meta name="csrf-token">. */
+  function csrfToken() {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute("content") : "";
+  }
+
+  // POSTs JSON to a PHP endpoint (path from the site root) with the CSRF
+  // token. Resolves with { status, body }; network errors reject.
+  function postJSON(path, data) {
+    return fetch(root() + path, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-CSRF-Token": csrfToken()
+      },
+      body: JSON.stringify(data || {})
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        return { status: res.status, body: body };
+      });
+    });
+  }
+
+  /** GETs JSON from a PHP endpoint; rejects on network or HTTP errors. */
+  function getJSON(path) {
+    return fetch(root() + path, {
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    }).then(function (res) {
+      if (!res.ok) throw new Error("Server responded " + res.status);
+      return res.json();
+    });
+  }
+
+  // Shows server-side field errors ({ field: "message" }) under the fields.
+  function showServerErrors(fields, errors) {
+    var shown = {};
+    Object.keys(errors || {}).forEach(function (key) {
+      if (fields[key]) shown[key] = errors[key];
+    });
+    showErrors(fields, shown);
+    return firstInvalid(fields, shown);
+  }
+
   /* ---------- Saving a form between steps ---------- */
 
   // Reads a saved draft, or null if there is none.
@@ -266,12 +326,12 @@ window.PHForms = (function () {
 
   // Saves a draft; quietly does nothing if the browser blocks storage.
   function save(key, data) {
-    try { sessionStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* storage off: JS variables still work */ }
+    try { sessionStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* Storage blocked: the form still works, the draft just isn't kept. */ }
   }
 
   // Deletes a draft after a successful submission.
   function remove(key) {
-    try { sessionStorage.removeItem(key); } catch (e) { /* ignore */ }
+    try { sessionStorage.removeItem(key); } catch (e) { /* Storage blocked: nothing to remove. */ }
   }
 
   // Everything the forms can use from this file.
@@ -296,6 +356,10 @@ window.PHForms = (function () {
     setupDateField: setupDateField,
     load: load,
     save: save,
-    remove: remove
+    remove: remove,
+    root: root,
+    postJSON: postJSON,
+    getJSON: getJSON,
+    showServerErrors: showServerErrors
   };
 })();

@@ -1,9 +1,15 @@
-/* Katheryne floating icon */
+/**
+ * Katheryne: the floating helper icon on public pages.
+ *
+ * Shows a greeting bubble once per visit and opens a two-button menu
+ * (Send an inquiry / Book a trip). Sits on the hero banner and docks to
+ * the corner of the screen once the hero scrolls away.
+ */
 (function () {
   "use strict";
 
   // Settings: icon image, greeting timing, and the key that remembers the greeting was shown.
-  var ICON_SRC = "assets/img/katheryne-icon.png";
+  var ICON_SRC = (window.PH_ROOT || "") + "assets/img/katheryne-icon.png";
   var BUBBLE_DELAY_MS = 4000;
   var BUBBLE_SHOW_MS = 5000;
   var GREETED_KEY = "ph-kath-greeted";
@@ -75,13 +81,14 @@
       if (hadFocus) hadFocus.focus({ preventScroll: true });
       widget.classList.toggle("is-docked", docked);
       widget.classList.remove("kath-pop");
-      void widget.offsetWidth; // restart the fade-in
+      void widget.offsetWidth; // Restart the fade-in animation.
       widget.classList.add("kath-pop");
     }
   }
 
   // Re-checks the docking at most once per frame while scrolling or resizing.
   var ticking = false;
+  /** Scroll/resize handler, throttled with requestAnimationFrame. */
   function onScroll() {
     if (ticking) return;
     ticking = true;
@@ -99,7 +106,7 @@
   }
   // Remembers for this visit that the greeting was shown.
   function markGreeted() {
-    try { sessionStorage.setItem(GREETED_KEY, "1"); } catch (e) { /* storage off */ }
+    try { sessionStorage.setItem(GREETED_KEY, "1"); } catch (e) { /* Storage blocked: the greeting may show again. */ }
   }
 
   // A refresh (reload button, F5, pull-to-refresh) counts as a new arrival.
