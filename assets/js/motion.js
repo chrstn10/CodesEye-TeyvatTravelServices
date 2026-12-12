@@ -1,9 +1,11 @@
-/* Light page motion, on every page.
-     1. Page transitions: the page fades in on arrival (CSS, style.css
-        section 14) and fades out briefly before going to another page
-        of the site.
-     2. Scroll reveal: section headings, cards and blocks fade and rise
-        gently into place the first time they scroll into view. */
+/**
+ * Page motion, loaded on every public page.
+ *
+ * 1. Page transitions: the page fades in on arrival (CSS, style.css
+ *    section 14) and briefly fades out before moving to another page.
+ * 2. Scroll reveal: headings, cards and blocks fade and rise into place
+ *    the first time they scroll into view.
+ */
 (function () {
   "use strict";
 

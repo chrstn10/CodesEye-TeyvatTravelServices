@@ -1,44 +1,36 @@
+<?php
+/**
+ * Snezhnaya nation page: highlights, stops, package and departures, itinerary and FAQ.
+ *
+ * Prices, dates and seats come from the database (page_package()).
+ */
+$PH_ROOT = '';
+require __DIR__ . '/includes/bootstrap.php';
+$pkg = page_package('snezhnaya');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Snezhnaya Tour Package | Primordial Haven</title>
-<meta name="description" content="Snezhnaya tour package by Primordial Haven: The Eternal White Tundra. 5 Days / 4 Nights, starting at PHP 22,000 per person.">
+<title><?= e($pkg['name']) ?> Tour Package | Primordial Haven</title>
+<meta name="description" content="<?= e($pkg['name']) ?> tour package by Primordial Haven: <?= e($pkg['title']) ?>. <?= e(pkg_duration_slash($pkg)) ?>, starting at PHP <?= e(num($pkg['price_per_person'])) ?> per person.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Snezhnaya Tour Package | Primordial Haven">
-<meta property="og:description" content="Snezhnaya tour package by Primordial Haven: The Eternal White Tundra. 5 Days / 4 Nights, starting at PHP 22,000 per person.">
-<meta property="og:image" content="assets/img/snezhnaya-hero.png">
+<meta property="og:title" content="<?= e($pkg['name']) ?> Tour Package | Primordial Haven">
+<meta property="og:description" content="<?= e($pkg['name']) ?> tour package by Primordial Haven: <?= e($pkg['title']) ?>. <?= e(pkg_duration_slash($pkg)) ?>, starting at PHP <?= e(num($pkg['price_per_person'])) ?> per person.">
+<meta property="og:image" content="assets/img/<?= e($pkg['hero_image']) ?>">
 <link rel="icon" type="image/png" href="assets/img/logo-shadow-transparent.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link
   href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
   rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/forms.css">
+<link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('assets/css/forms.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('assets/css/portal.css')) ?>">
+<?php render_head_meta(); ?>
 </head>
 <body id="top" data-theme="snezhnaya">
-  <header class="site-header">
-    <div class="nav-wrap">
-      <a href="index.html" class="logo" title="Return to Home">
-        <img class="logo-mark" src="assets/img/logo-shadow-transparent.png" alt="Primordial Haven">Primordial Haven</a>
-      <nav class="primary-nav">
-      <a href="index.html">Home</a>
-      <div class="nav-dropdown">
-        <button type="button" class="nav-dropdown-toggle" class="active">Nations</button>
-        <div class="nav-dropdown-menu">
-          <a href="mondstadt.html"><svg class="nation-icon nation-icon-mondstadt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Anemo (Wind)</title><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>Mondstadt</a>
-          <a href="liyue.html"><svg class="nation-icon nation-icon-liyue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Geo (Rock)</title><path d="M12 3l7 6-7 12-7-12z"/><path d="M5 9h14"/></svg>Liyue</a>
-          <a href="inazuma.html"><svg class="nation-icon nation-icon-inazuma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Electro (Lightning)</title><path d="M13 3 6 13h5l-2 8 7-10h-5l2-8z"/></svg>Inazuma</a>
-          <a href="sumeru.html"><svg class="nation-icon nation-icon-sumeru" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Dendro (Nature)</title><path d="M19 5C14 5 8 9 6 15c-1 3 1 5 4 4 6-2 10-8 10-13 0-.5-.5-1-1-1Z"/><path d="M8 18c2-4 6-8 10-10"/></svg>Sumeru</a>
-          <a href="fontaine.html"><svg class="nation-icon nation-icon-fontaine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Hydro (Water)</title><path d="M12 3s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13Z"/></svg>Fontaine</a>
-          <a href="natlan.html"><svg class="nation-icon nation-icon-natlan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Pyro (Fire)</title><path d="M12 2c2 3-1 4-1 7 0 1.5 1 2 2 2 1.5 0 2-1.5 2-3 2 2 3 5 3 7a6 6 0 0 1-12 0c0-5 4-8 6-13Z"/></svg>Natlan</a>
-          <a href="snezhnaya.html" class="active"><svg class="nation-icon nation-icon-snezhnaya" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Cryo (Ice)</title><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>Snezhnaya</a>
-        </div>
-      </div>
-      </nav>
-    </div>
-  </header>
+  <?php render_site_header('snezhnaya'); ?>
 
 <main>
 
@@ -46,23 +38,23 @@
   <section class="hero hero-split">
     <div class="hero-content">
       <h1>
-        <span class="nation-title-a">Snezhnaya:</span>
-        <span class="nation-title-b">The Eternal White Tundra</span>
+        <span class="nation-title-a"><?= e($pkg['name']) ?>:</span>
+        <span class="nation-title-b"><?= e($pkg['title']) ?></span>
       </h1>
-      <p class="lede">A majestic winter expedition exploring frosted architectural marvels, grand palaces, and
-      cozy alpine chalets under the aurora.</p>
+      <p class="lede"><?= e($pkg['description'] ?: $pkg['tagline']) ?></p>
       <div class="hero-meta">
-        <span class="pill"><strong>5 Days / 4 Nights</strong></span>
-        <span class="pill">Base Price: <strong>&#8369;22,000</strong> / person</span>
+        <span class="pill"><strong><?= e(pkg_duration_slash($pkg)) ?></strong></span>
+        <span class="pill">Base Price: <strong>&#8369;<?= e(num($pkg['price_per_person'])) ?></strong> / person</span>
       </div>
+      <?php render_package_notice($pkg); ?>
       <div class="btn-row">
         <a href="#package" class="btn">View Package Details</a>
-        <a href="index.html#contact" class="btn btn-outline" data-open-form="inquiry" data-package="snezhnaya">Inquire Now</a>
+        <a href="index.php#contact" class="btn btn-outline" data-open-form="inquiry" data-package="snezhnaya">Inquire Now</a>
         <a href="#book" class="btn btn-outline btn-book" data-open-form="booking" data-package="snezhnaya">Book Now</a>
       </div>
     </div>
     <div class="hero-media">
-      <img class="media-sharp" src="assets/img/snezhnaya-hero.png" alt="Scenic view of Snezhnaya, Teyvat">
+      <img class="media-sharp" src="assets/img/<?= e($pkg['hero_image']) ?>" alt="Scenic view of <?= e($pkg['name']) ?>, Teyvat">
     </div>
   </section>
 
@@ -162,14 +154,15 @@
         <div class="postcard-body">
           <div class="price-info">
             <div>
-              <div class="amount">&#8369;22,000 <span>per person</span></div>
-              <p>Our premium cold-climate itinerary; best for small groups of 2&ndash;6.</p>
+              <div class="amount">&#8369;<?= e(num($pkg['price_per_person'])) ?> <span>per person</span></div>
+              <p>Our premium cold-climate itinerary; best for small groups of <?= (int) $pkg['min_guests'] ?>&ndash;<?= (int) $pkg['max_guests'] ?>.</p>
             </div>
             <ul class="spec-list">
-              <li><strong>Duration:</strong> 5 Days / 4 Nights</li>
+              <li><strong>Duration:</strong> <?= e(pkg_duration_slash($pkg)) ?></li>
               <li><strong>Covers:</strong> Guided stops, local transfers, cold-climate briefing, reserved aurora viewing evening</li>
               <li><strong>Not Included:</strong> Airfare, personal expenses, travel insurance</li>
             </ul>
+            <?php render_departures($pkg); ?>
           </div>
           <div class="postcard-side">
             <svg class="nation-stamp" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke-width="2" stroke-dasharray="3.5 3.5"/><circle cx="50" cy="50" r="37" stroke-width="1.2"/><g transform="translate(26,26) scale(2)" stroke-width="0.9"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></g></svg>
@@ -191,7 +184,7 @@
           <span class="nation-title-b">Outline</span>
         </h2>
       </div>
-      <ul class="itinerary">
+      <?php ob_start(); ?><ul class="itinerary">
         <li>
           <strong>Arrival &amp; Cold-Weather Orientation</strong>
           <span>Check-in, cold-climate briefing, and an easy orientation walk near the outskirts of
@@ -235,7 +228,7 @@
           <strong>Farewell &amp; Departure</strong>
           <span>Final morning at leisure before departure.</span>
         </li>
-      </ul>
+      </ul><?= render_itinerary(ob_get_clean(), $pkg, 5) ?>
     </div>
   </section>
 
@@ -290,81 +283,14 @@
   <!-- Page navigation: back to home, plus the previous/next nation -->
   <nav class="page-nav-section" aria-label="Nation pages">
     <div class="container page-nav">
-      <span class="page-nav-prev"><a href="natlan.html" class="page-nav-link">&larr; Natlan</a></span>
-      <span class="page-nav-home"><a href="index.html">&larr; Back to Home</a><a href="#top" class="page-nav-top">&uarr; Back to Top</a></span>
+      <span class="page-nav-prev"><a href="natlan.php" class="page-nav-link">&larr; Natlan</a></span>
+      <span class="page-nav-home"><a href="index.php">&larr; Back to Home</a><a href="#top" class="page-nav-top">&uarr; Back to Top</a></span>
       <span class="page-nav-next"></span>
     </div>
   </nav>
 
 </main>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <img class="footer-logo" src="assets/img/logo-shadow-transparent.png" alt="Primordial Haven">
-          <h4>Primordial Haven</h4>
-          <p style="color:#cfc6b3;font-size:0.9rem;max-width:38ch;">
-            An independent travel agency founded by a former traveler, curating
-            guided journeys across all seven nations of Teyvat, from the
-            windswept hills of Mondstadt to the frozen frontier of Snezhnaya.
-          </p>
-        </div>
-        <div>
-          <h4>Our Nations</h4>
-          <ul>
-            <li><a href="mondstadt.html"><svg class="nation-icon nation-icon-mondstadt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Anemo (Wind)</title><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8"/></svg>Mondstadt</a></li>
-            <li><a href="liyue.html"><svg class="nation-icon nation-icon-liyue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Geo (Rock)</title><path d="M12 3l7 6-7 12-7-12z"/><path d="M5 9h14"/></svg>Liyue</a></li>
-            <li><a href="inazuma.html"><svg class="nation-icon nation-icon-inazuma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Electro (Lightning)</title><path d="M13 3 6 13h5l-2 8 7-10h-5l2-8z"/></svg>Inazuma</a></li>
-            <li><a href="sumeru.html"><svg class="nation-icon nation-icon-sumeru" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Dendro (Nature)</title><path d="M19 5C14 5 8 9 6 15c-1 3 1 5 4 4 6-2 10-8 10-13 0-.5-.5-1-1-1Z"/><path d="M8 18c2-4 6-8 10-10"/></svg>Sumeru</a></li>
-            <li><a href="fontaine.html"><svg class="nation-icon nation-icon-fontaine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Hydro (Water)</title><path d="M12 3s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13Z"/></svg>Fontaine</a></li>
-            <li><a href="natlan.html"><svg class="nation-icon nation-icon-natlan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Pyro (Fire)</title><path d="M12 2c2 3-1 4-1 7 0 1.5 1 2 2 2 1.5 0 2-1.5 2-3 2 2 3 5 3 7a6 6 0 0 1-12 0c0-5 4-8 6-13Z"/></svg>Natlan</a></li>
-            <li><a href="snezhnaya.html"><svg class="nation-icon nation-icon-snezhnaya" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><title>Cryo (Ice)</title><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>Snezhnaya</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Get In Touch</h4>
-          <ul>
-            <li><a class="footer-contact-link" href="https://www.facebook.com/PrimordialHaven" target="_blank" rel="noopener noreferrer" aria-label="Facebook: Primordial Haven (opens in a new tab)">
-              <span class="footer-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8a0 0 0 0 1 0 0Z"/></svg>
-              </span><span>Facebook: Primordial Haven</span></a></li>
-            <li><a class="footer-contact-link" href="https://www.instagram.com/primordialhaven/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @primordialhaven (opens in a new tab)">
-              <span class="footer-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/></svg>
-              </span><span>Instagram: @primordialhaven</span></a></li>
-            <li><a class="footer-contact-link" href="https://www.tiktok.com/@primordialhaven" target="_blank" rel="noopener noreferrer" aria-label="TikTok: @primordialhaven (opens in a new tab)">
-              <span class="footer-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.8 2.3 4.6 5 4.8"/></svg>
-              </span><span>TikTok: @primordialhaven</span></a></li>
-            <li><a class="footer-contact-link" href="index.html#contact">
-              <span class="footer-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
-              </span><span>Address: Mondstadt Office<br>Springvale Road, near the City Gates, Mondstadt, Teyvat</span></a></li>
-            <li><a class="footer-contact-link" href="index.html#contact">
-              <span class="footer-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-              </span><span>Office Hours: Monday &ndash; Saturday, 9:00 AM &ndash; 6:00 PM</span></a></li>
-            <li><a href="#inquire" data-open-form="inquiry">Send us an inquiry &rarr;</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-note">
-        <span>&copy; 2026 Primordial Haven. Concept project for academic purposes only, not an active commercial booking site.</span>
-      </div>
-      <p class="disclosure" style="margin-top:14px;">
-        Imagery disclosure: nation photos are in-game screenshots used for educational and local
-        presentation purposes only, per the course's content use policy, and are not intended for
-        public deployment. No AI-generated images are used on this site.
-      </p>
-    </div>
-  </footer>
-
-<script src="assets/js/packages.js" defer></script>
-<script src="assets/js/form-utils.js" defer></script>
-<script src="assets/js/form-modal.js" defer></script>
-<script src="assets/js/booking-form.js" defer></script>
-<script src="assets/js/inquiry-form.js" defer></script>
-<script src="assets/js/katheryne.js" defer></script>
-<script src="assets/js/motion.js" defer></script>
+  <?php render_site_footer(); ?>
+<?php render_scripts(); ?>
 </body>
 </html>
