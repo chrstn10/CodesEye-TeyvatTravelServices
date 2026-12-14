@@ -66,7 +66,9 @@ if (!$f->ok()) {
     back('director/booking.php?id=' . (int) $booking['id']);
 }
 
-q('UPDATE bookings SET status = ?, payment_status = ?, amount_paid = ? WHERE id = ?', [$status, $payment, $paid, $booking['id']]);
+// Keep the original reason if it was already cancelled; clear it when the booking is reopened.
+$cancelReason = $status !== 'cancelled' ? null : ($booking['status'] === 'cancelled' ? $booking['cancel_reason'] : 'director');
+q('UPDATE bookings SET status = ?, payment_status = ?, amount_paid = ?, cancel_reason = ? WHERE id = ?', [$status, $payment, $paid, $cancelReason, $booking['id']]);
 
 // Notify the customer about each change.
 $ref = $booking['booking_ref'];

@@ -10,8 +10,13 @@ DirectoryIndex index.php
 # No folder listings.
 Options -Indexes
 
-# Never serve hidden files (.git, .env) or SQL dumps.
-<FilesMatch "(^\.|\.sql$)">
+# Composer libraries are loaded by PHP only, never opened in the browser.
+<IfModule mod_alias.c>
+  RedirectMatch 404 ^(.*)/vendor/
+</IfModule>
+
+# Never serve hidden files (.git, .env), SQL dumps or Composer files.
+<FilesMatch "(^\.|\.sql$|^composer\.(json|lock)$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

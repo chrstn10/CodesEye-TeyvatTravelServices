@@ -71,7 +71,7 @@ function booking_card(array $b, string $today): void
       <div class="trip-card-body">
         <div class="trip-card-top">
           <h3><?= e($b['package_name']) ?> Package</h3>
-          <?= status_badge($b['status']) ?>
+          <?= booking_status_badge($b) ?>
         </div>
         <p class="trip-card-ref">Booking <strong><?= e($b['booking_ref']) ?></strong> &middot; booked <?= e(fmt_date($b['created_at'])) ?></p>
         <dl class="trip-card-facts">
@@ -87,6 +87,8 @@ function booking_card(array $b, string $today): void
         </p>
         <?php elseif ($b['status'] === 'confirmed' && $days >= 0): ?>
         <p class="trip-card-countdown"><?= $days === 0 ? 'Departs today!' : 'Departs in <strong>' . $days . '</strong> day' . ($days === 1 ? '' : 's') ?></p>
+        <?php elseif (cancelled_for_nonpayment($b)): ?>
+        <p class="trip-card-deadline is-overdue">Payment wasn’t received by <strong><?= e(fmt_date($b['payment_deadline'], 'M j, Y g:i A')) ?></strong>, so this booking was cancelled.</p>
         <?php endif; ?>
         <?php if (in_array($b['status'], ['pending', 'confirmed'], true) && (int) $b['passenger_count'] < (int) $b['guests']): ?>
         <p class="trip-card-warn">Passenger details missing for <?= (int) $b['guests'] - (int) $b['passenger_count'] ?> traveler(s).</p>

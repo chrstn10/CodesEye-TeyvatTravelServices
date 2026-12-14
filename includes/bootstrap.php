@@ -30,7 +30,8 @@ header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: same-origin');
 
 // Session cookie: hidden from JavaScript (HttpOnly) and not sent on cross-site requests (SameSite=Lax).
-if (session_status() !== PHP_SESSION_ACTIVE) {
+// Command-line scripts (scripts/) have no browser, so they skip the session.
+if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
@@ -48,3 +49,10 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/packages.php';
 require __DIR__ . '/view.php';
 require __DIR__ . '/portal.php';
+require __DIR__ . '/mailer.php';
+require __DIR__ . '/autocancel.php';
+
+// Cancel unpaid bookings past their deadline (checked about once a minute).
+if (PHP_SAPI !== 'cli') {
+    auto_cancel_tick();
+}

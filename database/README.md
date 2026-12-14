@@ -23,6 +23,8 @@ mysql -u root primordial_haven < database/seed.sql
 
 Seed dates are relative to the day you load them (`CURDATE()`), so departures, deadlines and countdowns always look current. To get fresh dates, reload both files.
 
+**Upgrading an existing database:** `migrations/` holds changes for databases created before them. Each file is safe to run more than once. `2026-12-14_add_cancel_reason.sql` adds `bookings.cancel_reason`, which records why a booking was cancelled (`customer`, `director` or `payment_overdue`). A fresh `schema.sql` already includes it.
+
 ## 2. Demo accounts
 
 | Role | Log in with | Password |
