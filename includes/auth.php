@@ -103,6 +103,26 @@ function notify(int $userId, string $title, string $message, ?string $link = nul
     q('INSERT INTO notifications (user_id, title, message, link) VALUES (?, ?, ?, ?)', [$userId, $title, $message, $link]);
 }
 
+/**
+ * Notification title in title case, e.g. "Booking cancelled: payment not received"
+ * becomes "Booking Cancelled: Payment Not Received". Titles saved before the
+ * wording was title-cased are fixed here when shown, without editing the rows.
+ */
+function notification_title(string $title): string
+{
+    $minor = ['a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'of', 'in', 'on', 'at', 'to', 'by', 'per', 'as', 'via', 'with', 'from', 'into', 'than'];
+    $words = preg_split('/\s+/', trim($title));
+    $last = count($words) - 1;
+    $startsPart = true;
+    foreach ($words as $i => $w) {
+        if ($startsPart || $i === $last || !in_array(strtolower($w), $minor, true)) {
+            $words[$i] = implode('-', array_map('ucfirst', explode('-', $w)));
+        }
+        $startsPart = substr($w, -1) === ':';
+    }
+    return implode(' ', $words);
+}
+
 /** Number of unread notifications for the bell badge. */
 function unread_count(int $userId): int
 {

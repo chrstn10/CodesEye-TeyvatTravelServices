@@ -69,7 +69,7 @@
       <div class="field">
         <label class="field-label" for="inquiry-destination">Where would you like to travel? <span class="opt">(optional)</span></label>
         <select class="pill-input pill-select" id="inquiry-destination" name="destination" aria-describedby="inquiry-destination-error">
-          <option value="" selected>Select a nation</option>
+          <option value="" selected>Select a Nation</option>
           <!-- Packages come from the database (window.PH_PACKAGES); "Others" is added last -->
         </select>
         <p class="field-error" id="inquiry-destination-error" hidden></p>

@@ -42,7 +42,7 @@ function invoice_filename(array $b): string
 /** Booking status for the invoice; automatic cancellations say why. */
 function invoice_status_label(array $b): string
 {
-    return cancelled_for_nonpayment($b) ? 'Cancelled: payment not received' : status_label($b['status']);
+    return cancelled_for_nonpayment($b) ? 'Cancelled: Payment Not Received' : status_label($b['status']);
 }
 
 /** Text and colours for the status pill: [label, text colour, background]. */
@@ -162,13 +162,13 @@ function invoice_pdf_html(array $b): string
 <table class="facts">
   <tr>
     <td>
-      <div class="label">Billed to</div>
+      <div class="label">Billed To</div>
       <div class="value"><?= e($b['contact_first_name'] . ' ' . $b['contact_last_name']) ?><br><span class="muted"><?= e($b['contact_email']) ?><br><?= e(display_phone($b['contact_phone'])) ?></span></div>
     </td>
     <td>
       <div class="label">Booking</div>
       <div class="value"><?= e($b['booking_ref']) ?><br><?= e($b['package_name']) ?> Package<br><span class="muted"><?= e(duration_label((int) $b['duration_days'], (int) $b['duration_nights'])) ?></span></div>
-      <div class="label">Travel dates</div>
+      <div class="label">Travel Dates</div>
       <div class="value"><?= e(fmt_date($b['check_in'], 'M j, Y')) ?> to <?= e(fmt_date($b['check_out'], 'M j, Y')) ?><br><span class="muted"><?= $guests ?> guest<?= $guests === 1 ? '' : 's' ?></span></div>
     </td>
     <td>
@@ -176,14 +176,14 @@ function invoice_pdf_html(array $b): string
       <div class="value"><span class="pill"><?= e($statusText) ?></span></div>
       <div class="label">Payment</div>
       <div class="value"><?= e(status_label($b['payment_status'])) ?></div>
-      <div class="label">Payment deadline</div>
+      <div class="label">Payment Deadline</div>
       <div class="value"><?= e(fmt_date($b['payment_deadline'], 'M j, Y g:i A')) ?></div>
     </td>
   </tr>
 </table>
 
 <table class="lines">
-  <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+  <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th></tr></thead>
   <tbody><?= $rows ?></tbody>
 </table>
 
@@ -194,13 +194,13 @@ function invoice_pdf_html(array $b): string
       <table class="totals">
         <tr><td class="muted">Subtotal</td><td class="num"><?= e(peso_sign($b['subtotal'])) ?></td></tr>
         <?php if ((float) $b['addons_total'] > 0): ?>
-        <tr><td class="muted">Add-ons</td><td class="num"><?= e(peso_sign($b['addons_total'])) ?></td></tr>
+        <tr><td class="muted">Add-Ons</td><td class="num"><?= e(peso_sign($b['addons_total'])) ?></td></tr>
         <?php endif; ?>
         <tr class="total"><td>Total</td><td class="num"><?= e(peso_sign($b['total_amount'])) ?></td></tr>
         <tr><td class="muted">Paid</td><td class="num"><?= e(peso_sign($b['amount_paid'])) ?></td></tr>
       </table>
       <table class="balance"><tr>
-        <td><?php if ($cancelledUnpaid): ?>Balance<br><span class="sub">Not due: booking cancelled</span><?php else: ?>Balance due<?php endif; ?></td>
+        <td><?php if ($cancelledUnpaid): ?>Balance<br><span class="sub">Not due: booking cancelled</span><?php else: ?>Balance Due<?php endif; ?></td>
         <td class="serif amount"><?= e(peso_sign($balance)) ?></td>
       </tr></table>
     </td>
@@ -209,7 +209,7 @@ function invoice_pdf_html(array $b): string
 
 <div class="note"><?= e(invoice_deadline_note($b)) ?><?php if (!$cancelledUnpaid && $balance > 0): ?> Pay through our bank or e-wallet partners; our team confirms your booking once payment is received.<?php endif; ?></div>
 <?php if ($b['special_requests']): ?>
-<p class="special"><span class="muted">Special requests:</span> <?= e($b['special_requests']) ?></p>
+<p class="special"><span class="muted">Special Requests:</span> <?= e($b['special_requests']) ?></p>
 <?php endif; ?>
 </body>
 </html>
@@ -234,15 +234,15 @@ function invoice_email(array $b, array $user): array
         . '. The PDF is attached.</p>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px;font-size:14px;">'
         . $row('Package', e($b['package_name']) . ' Package')
-        . $row('Travel dates', e($dates))
+        . $row('Travel Dates', e($dates))
         . $row('Guests', (string) (int) $b['guests'])
         . $row('Status', e(invoice_status_label($b)))
         . $row('Total', e(peso_sign($b['total_amount'])))
         . $row('Paid', e(peso_sign($b['amount_paid'])))
-        . $row(cancelled_for_nonpayment($b) ? 'Balance (not due)' : 'Balance due', e(peso_sign($balance)), true)
+        . $row(cancelled_for_nonpayment($b) ? 'Balance (Not Due)' : 'Balance Due', e(peso_sign($balance)), true)
         . '</table>'
         . '<p style="margin:0;">' . e(invoice_deadline_note($b)) . '</p>'
-        . email_button('View booking', $link);
+        . email_button('View Booking', $link);
 
     $text = "Hi {$user['first_name']},\n\n"
         . "Here's a copy of invoice {$b['invoice_no']} for booking {$b['booking_ref']}. The PDF is attached.\n\n"
@@ -253,7 +253,7 @@ function invoice_email(array $b, array $user): array
 
     return [
         'subject' => 'Invoice ' . $b['invoice_no'] . ' for booking ' . $b['booking_ref'],
-        'html'    => email_layout('Your invoice', $html, (string) $b['accent_color']),
+        'html'    => email_layout('Your Invoice', $html, (string) $b['accent_color']),
         'text'    => $text,
     ];
 }

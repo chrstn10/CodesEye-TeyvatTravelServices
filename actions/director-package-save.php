@@ -32,7 +32,8 @@ $title   = $f->add('title', v_required_text(input($_POST, 'title'), 'subtitle', 
 $tagline = $f->add('tagline', v_required_text(input($_POST, 'tagline'), 'card description', 160, 3));
 $desc    = $f->add('description', v_optional_text(input($_POST, 'description'), 'description', 1000));
 $days    = $f->add('duration_days', v_int(input($_POST, 'duration_days'), 'number of days', 1, 30));
-$nights  = $f->add('duration_nights', v_int(input($_POST, 'duration_nights'), 'number of nights', 0, 30));
+// Nights are always days - 1 (a 1-day trip has 0 nights); any posted value is ignored.
+$nights  = is_int($days) ? max(0, $days - 1) : null;
 $price   = $f->add('price_per_person', v_money(input($_POST, 'price_per_person'), 'price per person', 1, 1000000));
 $min     = $f->add('min_guests', v_int(input($_POST, 'min_guests'), 'minimum guests', 1, 50));
 $max     = $f->add('max_guests', v_int(input($_POST, 'max_guests'), 'maximum guests', 1, 50));
@@ -47,9 +48,6 @@ $pageChoices = ['mondstadt.php', 'liyue.php', 'inazuma.php', 'sumeru.php', 'font
 $page = $f->add('page_url', v_enum(input($_POST, 'page_url'), $pageChoices, 'nation page', false));
 
 // Cross-field rules, and unique URL key and nation page.
-if (is_int($days) && is_int($nights) && $nights > $days) {
-    $f->error('duration_nights', 'Nights cannot be more than days.');
-}
 if (is_int($min) && is_int($max) && $max < $min) {
     $f->error('max_guests', 'Maximum guests must be at least the minimum.');
 }

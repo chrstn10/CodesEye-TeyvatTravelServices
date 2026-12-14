@@ -78,6 +78,11 @@ textarea.pill-input {
 }
 .btn-danger-outline:hover { background: var(--bad-soft); }
 
+/* Number field typed by hand: hide the up/down arrows, keep number validation. */
+.no-spin { -moz-appearance: textfield; appearance: textfield; }
+.no-spin::-webkit-outer-spin-button,
+.no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
 .avatar {
   display: inline-flex;
   align-items: center;

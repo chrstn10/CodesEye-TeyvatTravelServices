@@ -71,11 +71,11 @@ if (!is_array($rawTravelers) || ($guests && count($rawTravelers) !== $guests)) {
 $addonIds = [];
 $rawAddons = $in['addons'] ?? [];
 if (!is_array($rawAddons) || count($rawAddons) > 20) {
-    $f->error('addons', 'Please choose valid add-ons.');
+    $f->error('addons', 'Please choose valid additional services.');
 } else {
     foreach ($rawAddons as $a) {
         if (!is_string($a) || !ctype_digit($a)) {
-            $f->error('addons', 'Please choose valid add-ons.');
+            $f->error('addons', 'Please choose valid additional services.');
             break;
         }
         $addonIds[(int) $a] = true;
@@ -99,7 +99,7 @@ if ($addonIds) {
     $marks = implode(',', array_fill(0, count($addonIds), '?'));
     $addons = q("SELECT * FROM addons WHERE is_active = 1 AND id IN ($marks)", array_keys($addonIds))->fetchAll();
     if (count($addons) !== count($addonIds)) {
-        json_response(['ok' => false, 'message' => 'One of the add-ons is no longer offered. Please review your add-ons.', 'refresh' => true], 409);
+        json_response(['ok' => false, 'message' => 'One of the additional services is no longer offered. Please review your additional services.', 'refresh' => true], 409);
     }
 }
 
@@ -173,7 +173,7 @@ try {
         $passStmt->execute([$bookingId, $t[0], $t[1], $i === 0 ? 1 : 0]);
     }
 
-    notify((int) $user['id'], 'Booking received',
+    notify((int) $user['id'], 'Booking Received',
         "We received booking $ref for the {$pkg['name']} Package. Please settle invoice $invoice before " . fmt_date($deadline, 'M j, Y g:i A') . '.',
         "account/booking.php?ref=$ref");
 

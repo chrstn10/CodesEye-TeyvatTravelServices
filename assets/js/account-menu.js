@@ -69,7 +69,7 @@
       var left = end - now;
       var holder = el.closest("[data-countdown-wrap]");
       if (left <= 0) {
-        el.textContent = el.getAttribute("data-countdown-done") || "Time's up";
+        el.textContent = el.getAttribute("data-countdown-done") || "Time's Up";
         if (holder) holder.classList.add("is-overdue");
         return;
       }
@@ -122,7 +122,7 @@
       window.PHConfirm({
         title: "No email app opened",
         message: "This computer doesn’t seem to have an email app set up for links like this. You can reply in Gmail instead, or copy " + email + " and paste it into any email service.",
-        ok: "Copy email",
+        ok: "Copy Email",
         cancel: "Close",
         alt: { label: "Reply in Gmail", href: link.getAttribute("data-gmail"), target: "_blank" },
         icon: "mail"
@@ -154,6 +154,20 @@
       done(ok);
     }
   }
+
+  /* ---------- Nights follow days ----------
+     <input data-nights-from="pk-days" readonly> always shows days - 1, never below 0. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nights-from]"), function (nights) {
+    var days = document.getElementById(nights.getAttribute("data-nights-from"));
+    if (!days) return;
+    var sync = function () {
+      var d = parseInt(days.value, 10);
+      nights.value = d >= 1 ? String(d - 1) : "";
+    };
+    days.addEventListener("input", sync);
+    days.addEventListener("change", sync);
+    sync();
+  });
 
   /* ---------- Auto-submit filters ----------
      <select data-autosubmit> submits its form on change (no JS = Apply button). */

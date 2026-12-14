@@ -137,9 +137,9 @@ function render_account_area(): void
               <a href="<?= e(url('account/index.php?tab=notifications')) ?>">Notifications<?php if ($unread): ?> <span class="menu-count"><?= (int) $unread ?></span><?php endif; ?></a>
               <a href="<?= e(url('account/index.php?tab=settings')) ?>">Account Settings</a>
               <?php endif; ?>
-              <form method="post" action="<?= e(url('actions/logout.php')) ?>" data-confirm="You’ll need to log in again to see your bookings." data-confirm-title="Log out of Primordial Haven?" data-confirm-ok="Log out" data-confirm-tone="warn" data-confirm-icon="logout">
+              <form method="post" action="<?= e(url('actions/logout.php')) ?>" data-confirm="You’ll need to log in again to see your bookings." data-confirm-title="Log Out of Primordial Haven?" data-confirm-ok="Log Out" data-confirm-tone="warn" data-confirm-icon="logout">
                 <?= csrf_field() ?>
-                <button type="submit">Log out</button>
+                <button type="submit">Log Out</button>
               </form>
             </div>
           </div>
@@ -185,7 +185,7 @@ function render_site_footer(): void
             <?php foreach (nation_pages() as $n): ?>
             <li><a href="<?= e(url($n['page_url'])) ?>"><?= nation_icon($n['slug']) ?><?= e($n['name']) ?></a></li>
             <?php endforeach; ?>
-            <li><a href="<?= e(url('packages.php')) ?>">All packages &amp; dates &rarr;</a></li>
+            <li><a href="<?= e(url('packages.php')) ?>">All Packages &amp; Dates &rarr;</a></li>
           </ul>
         </div>
         <div>
@@ -211,7 +211,7 @@ function render_site_footer(): void
               <span class="footer-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
               </span><span>Office Hours: Monday &ndash; Saturday, 9:00 AM &ndash; 6:00 PM</span></a></li>
-            <li><a href="#inquire" data-open-form="inquiry">Send us an inquiry &rarr;</a></li>
+            <li><a href="#inquire" data-open-form="inquiry">Send Us an Inquiry &rarr;</a></li>
           </ul>
         </div>
       </div>
@@ -261,7 +261,7 @@ function render_departures(array $pkg, int $limit = 4): void
     }
     echo '</ul>';
     if (count($slots) > $limit) {
-        echo '<a class="departures-more" href="' . e(url('packages.php?q=' . urlencode($pkg['name']))) . '">See all ' . count($slots) . ' dates &rarr;</a>';
+        echo '<a class="departures-more" href="' . e(url('packages.php?q=' . urlencode($pkg['name']))) . '">See All ' . count($slots) . ' Dates &rarr;</a>';
     }
     echo '</div>';
 }

@@ -2,14 +2,14 @@
  * Styled confirmation dialog that replaces the browser's plain confirm().
  *
  * From code:
- *   PHConfirm({ title: "Log out?", message: "...", ok: "Log out", tone: "warn" })
+ *   PHConfirm({ title: "Log Out?", message: "...", ok: "Log Out", tone: "warn" })
  *     .then(function (yes) { ... });
  *   Tones: "info" (default), "warn", "danger", "success", "director".
  *   Optional alt: { label, href, target } adds a third button that opens a link.
  *
  * From HTML (no page script needed):
  *   <form data-confirm="Delete this passenger?"
- *         data-confirm-title="Delete passenger"
+ *         data-confirm-title="Delete Passenger"
  *         data-confirm-ok="Delete"
  *         data-confirm-tone="danger"> ... </form>
  *
@@ -132,7 +132,7 @@
   /** Asks before following the Director's Book Now / Inquire links on the public site. */
   window.PHDirectorNotice = function (o) {
     var go = (window.PH_ROOT || "") + o.href;
-    PHConfirm({ title: o.title, message: o.message, ok: o.ok, cancel: "Stay on this page", tone: "director" })
+    PHConfirm({ title: o.title, message: o.message, ok: o.ok, cancel: "Stay on This Page", tone: "director" })
       .then(function (yes) { if (yes) location.href = go; });
   };
 

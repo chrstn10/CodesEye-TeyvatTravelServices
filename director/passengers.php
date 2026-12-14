@@ -68,7 +68,7 @@ director_page_start('Passengers', 'passengers', $user);
 ?>
 <div class="console-title">
   <div>
-    <h1>Passenger records</h1>
+    <h1>Passenger Records</h1>
     <p class="muted">Every traveler on every booking. Customers can edit their own until departure; you can correct or remove records here.</p>
   </div>
 </div>
@@ -80,21 +80,21 @@ director_page_start('Passengers', 'passengers', $user);
     $v = function ($key) use ($in, $editing) { return old($in, $key, $editing[$key]); }; ?>
 <section class="panel panel-highlight" id="edit">
   <div class="panel-head">
-    <h2>Edit passenger</h2>
+    <h2>Edit Passenger</h2>
     <span class="muted"><?= e($editing['booking_ref']) ?> &middot; <?= e($editing['package_name']) ?> &middot; departs <?= e(fmt_date($editing['check_in'])) ?></span>
   </div>
-  <form method="post" action="<?= e(url('actions/director-passenger-save.php')) ?>" class="pax-form" novalidate data-confirm="The passenger record will be updated." data-confirm-title="Save passenger?" data-confirm-ok="Save passenger" data-confirm-icon="save">
+  <form method="post" action="<?= e(url('actions/director-passenger-save.php')) ?>" class="pax-form" novalidate data-confirm="The passenger record will be updated." data-confirm-title="Save Passenger?" data-confirm-ok="Save Passenger" data-confirm-icon="save">
     <?= csrf_field() ?>
     <input type="hidden" name="id" value="<?= (int) $editing['id'] ?>">
     <input type="hidden" name="return" value="<?= e($listUrl) ?>">
     <div class="pax-grid">
       <div class="field">
-        <label for="ep-first">First name</label>
+        <label for="ep-first">First Name</label>
         <input class="pill-input" id="ep-first" name="first_name" maxlength="60" required value="<?= e($v('first_name')) ?>"<?= invalid_attr($er, 'first_name') ?>>
         <?= field_error($er, 'first_name') ?>
       </div>
       <div class="field">
-        <label for="ep-last">Last name</label>
+        <label for="ep-last">Last Name</label>
         <input class="pill-input" id="ep-last" name="last_name" maxlength="60" required value="<?= e($v('last_name')) ?>"<?= invalid_attr($er, 'last_name') ?>>
         <?= field_error($er, 'last_name') ?>
       </div>
@@ -117,18 +117,18 @@ director_page_start('Passengers', 'passengers', $user);
         <?= field_error($er, 'nationality') ?>
       </div>
       <div class="field">
-        <label for="ep-id">Passport / ID no.</label>
+        <label for="ep-id">Passport / ID No.</label>
         <input class="pill-input" id="ep-id" name="id_number" maxlength="40" value="<?= e($v('id_number')) ?>"<?= invalid_attr($er, 'id_number') ?>>
         <?= field_error($er, 'id_number') ?>
       </div>
       <div class="field field-wide">
-        <label for="ep-needs">Special needs</label>
+        <label for="ep-needs">Special Needs</label>
         <input class="pill-input" id="ep-needs" name="special_needs" maxlength="200" value="<?= e($v('special_needs')) ?>"<?= invalid_attr($er, 'special_needs') ?>>
         <?= field_error($er, 'special_needs') ?>
       </div>
     </div>
     <div class="form-actions">
-      <button type="submit" class="pill-btn pill-btn-gold">Save passenger</button>
+      <button type="submit" class="pill-btn pill-btn-gold">Save Passenger</button>
       <a class="link-btn" href="<?= e(url($listUrl)) ?>">Cancel</a>
     </div>
   </form>
@@ -140,8 +140,8 @@ director_page_start('Passengers', 'passengers', $user);
     <label class="sr-only" for="pf-q">Search</label>
     <input class="pill-input" type="search" id="pf-q" name="q" value="<?= e($qText) ?>" maxlength="60" placeholder="Name, ID number, nationality or booking ID">
     <?php if ($fBooking): ?><input type="hidden" name="booking" value="<?= e($fBooking) ?>"><?php endif; ?>
-    <label class="check-inline"><input type="checkbox" name="missing" value="1"<?= $fMissing ? ' checked' : '' ?> data-autosubmit> Missing details</label>
-    <label class="check-inline"><input type="checkbox" name="upcoming" value="1"<?= $fUpcoming ? ' checked' : '' ?> data-autosubmit> Upcoming trips only</label>
+    <label class="check-inline"><input type="checkbox" name="missing" value="1"<?= $fMissing ? ' checked' : '' ?> data-autosubmit> Missing Details</label>
+    <label class="check-inline"><input type="checkbox" name="upcoming" value="1"<?= $fUpcoming ? ' checked' : '' ?> data-autosubmit> Upcoming Trips Only</label>
     <button type="submit" class="pill-btn pill-btn-gold">Search</button>
     <?php if ($qText !== '' || $fBooking || $fMissing || $fUpcoming): ?><a class="link-btn" href="<?= e(url('director/passengers.php')) ?>">Clear</a><?php endif; ?>
   </form>
@@ -154,7 +154,7 @@ director_page_start('Passengers', 'passengers', $user);
   <?php else: ?>
   <div class="table-scroll">
     <table class="data-table">
-      <thead><tr><th>Passenger</th><th>Booking</th><th>Birthdate</th><th>Gender</th><th>Nationality</th><th>ID no.</th><th>Special needs</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Passenger</th><th>Booking</th><th>Birthdate</th><th>Gender</th><th>Nationality</th><th>ID No.</th><th>Special Needs</th><th>Actions</th></tr></thead>
       <tbody>
         <?php foreach ($rows as $p): ?>
         <tr<?= $editing && (int) $editing['id'] === (int) $p['id'] ? ' class="row-selected"' : '' ?>>

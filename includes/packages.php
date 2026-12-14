@@ -131,13 +131,13 @@ function decorate_slot(array $r, ?string $minDate = null): array
     return $r;
 }
 
-/** Readable availability, e.g. "Only 3 seats left" or "Sold out". */
+/** Readable availability, e.g. "Only 3 seats left" or "Sold Out". */
 function slot_state_label(array $slot): string
 {
     switch ($slot['state']) {
         case 'closed':  return 'Closed';
-        case 'soldout': return 'Sold out';
-        case 'cutoff':  return 'Booking closed';
+        case 'soldout': return 'Sold Out';
+        case 'cutoff':  return 'Booking Closed';
         case 'few':     return 'Only ' . $slot['seats_left'] . ' seat' . ($slot['seats_left'] === 1 ? '' : 's') . ' left';
         default:        return $slot['seats_left'] . ' seats left';
     }

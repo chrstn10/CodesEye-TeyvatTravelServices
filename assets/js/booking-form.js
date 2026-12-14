@@ -29,7 +29,7 @@
       <h2 id="booking-step-1-title" tabindex="-1">Booking Form</h2>
     </header>
     <ol class="form-steps" aria-label="Booking steps">
-      <li class="is-current" aria-current="step">Trip details</li><li>Review invoice</li><li>Done</li>
+      <li class="is-current" aria-current="step">Trip Details</li><li>Review Invoice</li><li>Done</li>
     </ol>
 
     <form id="booking-form-el" class="form-body" novalidate>
@@ -70,7 +70,7 @@
       <div class="field">
         <label class="field-label" for="booking-package-select">Package:<span class="req" aria-hidden="true">*</span></label>
         <select class="pill-input pill-select" id="booking-package-select" name="package" required aria-describedby="booking-package-select-error">
-          <option value="" selected>Select a package</option>
+          <option value="" selected>Select a Package</option>
         </select>
         <p class="field-error" id="booking-package-select-error" hidden></p>
       </div>
@@ -78,7 +78,7 @@
       <div class="field">
         <label class="field-label" for="booking-slot">Departure Date:<span class="req" aria-hidden="true">*</span></label>
         <select class="pill-input pill-select" id="booking-slot" name="slot" required aria-describedby="booking-slot-hint booking-slot-error" disabled>
-          <option value="">Choose a package first</option>
+          <option value="">Choose a Package First</option>
         </select>
         <p class="field-hint" id="booking-slot-hint">Only dates with open seats can be picked. Sold-out dates are shown for reference.</p>
         <p class="field-error" id="booking-slot-error" hidden></p>
@@ -86,11 +86,11 @@
 
       <div class="field-row field-row-2 field-row-dates">
         <div class="field">
-          <label class="field-label" for="booking-check-in">Check in Date:</label>
+          <label class="field-label" for="booking-check-in">Check In Date:</label>
           <input class="pill-input" type="text" id="booking-check-in" placeholder="Pick a departure" readonly tabindex="-1">
         </div>
         <div class="field">
-          <label class="field-label" for="booking-check-out">Check out Date:</label>
+          <label class="field-label" for="booking-check-out">Check Out Date:</label>
           <input class="pill-input" type="text" id="booking-check-out" placeholder="Filled in for you" readonly tabindex="-1"
                  title="Check-in date plus the package's number of nights">
         </div>
@@ -116,7 +116,7 @@
       </fieldset>
 
       <fieldset class="field-group addons" id="booking-addons" hidden>
-        <legend class="form-subhead">Add-ons <span class="opt">(optional)</span></legend>
+        <legend class="form-subhead">Additional Services <span class="opt">(optional)</span></legend>
         <div id="booking-addon-list" class="addon-list"></div>
       </fieldset>
 
@@ -144,7 +144,7 @@
       <h2 id="booking-step-2-title" tabindex="-1">Review Your Booking</h2>
     </header>
     <ol class="form-steps" aria-label="Booking steps">
-      <li class="is-done">Trip details</li><li class="is-current" aria-current="step">Review invoice</li><li>Done</li>
+      <li class="is-done">Trip Details</li><li class="is-current" aria-current="step">Review Invoice</li><li>Done</li>
     </ol>
 
     <div class="form-body">
@@ -153,8 +153,8 @@
         <dl class="receipt-rows">
           <div class="receipt-row"><dt>Package</dt><dd data-confirm="package"></dd></div>
           <div class="receipt-row"><dt>Duration</dt><dd data-confirm="duration"></dd></div>
-          <div class="receipt-row"><dt>Check in</dt><dd data-confirm="checkIn"></dd></div>
-          <div class="receipt-row"><dt>Check out</dt><dd data-confirm="checkOut"></dd></div>
+          <div class="receipt-row"><dt>Check In</dt><dd data-confirm="checkIn"></dd></div>
+          <div class="receipt-row"><dt>Check Out</dt><dd data-confirm="checkOut"></dd></div>
           <div class="receipt-row"><dt>Travelers</dt><dd data-confirm="travelers"></dd></div>
         </dl>
 
@@ -197,7 +197,7 @@
       <div><dt>Booking ID</dt><dd id="booking-ref"></dd></div>
       <div><dt>Invoice No.</dt><dd id="booking-invoice"></dd></div>
       <div><dt>Total</dt><dd id="booking-total"></dd></div>
-      <div><dt>Pay by</dt><dd id="booking-deadline"></dd></div>
+      <div><dt>Pay By</dt><dd id="booking-deadline"></dd></div>
     </dl>
     <div class="form-actions form-actions-split">
       <button type="button" class="pill-btn pill-btn-light" id="booking-okay-btn">Close</button>
@@ -234,8 +234,8 @@
   /** Departure label with its availability, e.g. "Sun, Dec 20, 2026 — 4 seats left". */
   function slotLabel(s) {
     var tail = {
-      soldout: " — Sold out",
-      cutoff: " — Booking closed",
+      soldout: " — Sold Out",
+      cutoff: " — Booking Closed",
       few: " — Only " + s.seatsLeft + " seat" + (s.seatsLeft === 1 ? "" : "s") + " left",
       open: " — " + s.seatsLeft + " seats left"
     }[s.state] || "";
@@ -309,7 +309,7 @@
         return;
       }
       var open = p.slots.filter(function (s) { return s.bookable; });
-      var first = el("option", "", open.length ? "Select a departure date" : "No open departures right now");
+      var first = el("option", "", open.length ? "Select a Departure Date" : "No open departures right now");
       first.value = "";
       fields.slot.appendChild(first);
       p.slots.forEach(function (s) {
@@ -375,13 +375,13 @@
         var first = el("input", "pill-input");
         first.type = "text";
         first.maxLength = 60;
-        first.placeholder = i === 0 ? "First name (lead traveler)" : "First name";
+        first.placeholder = i === 0 ? "First Name (Lead Traveler)" : "First Name";
         first.setAttribute("aria-label", "Traveler " + (i + 1) + " first name");
         first.setAttribute("data-first", "");
         var last = el("input", "pill-input");
         last.type = "text";
         last.maxLength = 60;
-        last.placeholder = "Last name";
+        last.placeholder = "Last Name";
         last.setAttribute("aria-label", "Traveler " + (i + 1) + " last name");
         last.setAttribute("data-last", "");
         var saved = travelerNames[i];

@@ -75,15 +75,15 @@ $ref = $booking['booking_ref'];
 $link = 'account/booking.php?ref=' . $ref;
 if ($status !== $booking['status']) {
     $messages = [
-        'confirmed' => ['Booking confirmed', "Great news! Your {$booking['package_name']} trip ($ref) is confirmed. See you in Teyvat!"],
-        'cancelled' => ['Booking cancelled', "Booking $ref for the {$booking['package_name']} Package has been cancelled by Primordial Haven. Contact us if you have questions."],
-        'completed' => ['Trip completed', "Thank you for traveling to {$booking['package_name']} with us! We hope to see you on your next journey."],
-        'pending'   => ['Booking back to pending', "Booking $ref is pending again while we review it."],
+        'confirmed' => ['Booking Confirmed', "Great news! Your {$booking['package_name']} trip ($ref) is confirmed. See you in Teyvat!"],
+        'cancelled' => ['Booking Cancelled', "Booking $ref for the {$booking['package_name']} Package has been cancelled by Primordial Haven. Contact us if you have questions."],
+        'completed' => ['Trip Completed', "Thank you for traveling to {$booking['package_name']} with us! We hope to see you on your next journey."],
+        'pending'   => ['Booking Back to Pending', "Booking $ref is pending again while we review it."],
     ];
     notify((int) $booking['user_id'], $messages[$status][0], $messages[$status][1], $link);
 }
 if ($payment !== $booking['payment_status']) {
-    notify((int) $booking['user_id'], 'Payment update',
+    notify((int) $booking['user_id'], 'Payment Update',
         "Invoice {$booking['invoice_no']} is now marked " . status_label($payment) . ' (' . peso($paid, true) . ' of ' . peso($total, true) . ' received).', $link);
 }
 
