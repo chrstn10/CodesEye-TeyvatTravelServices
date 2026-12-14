@@ -100,6 +100,7 @@ CREATE TABLE bookings (
   amount_paid        DECIMAL(12,2) NOT NULL DEFAULT 0,
   special_requests   VARCHAR(500)  NULL,
   status             ENUM('pending','confirmed','cancelled','completed') NOT NULL DEFAULT 'pending',
+  cancel_reason      ENUM('customer','director','payment_overdue') NULL,  -- set only when status = 'cancelled'
   payment_status     ENUM('unpaid','partial','paid','refunded') NOT NULL DEFAULT 'unpaid',
   payment_deadline   DATETIME      NOT NULL,
   created_at         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,

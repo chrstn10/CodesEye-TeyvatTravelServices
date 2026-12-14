@@ -55,7 +55,7 @@ customer_page_start('Booking ' . $b['booking_ref']);
       <h1><?= e($b['package_name']) ?> Package</h1>
       <p><?= e(fmt_date($b['check_in'], 'D, M j, Y')) ?> &ndash; <?= e(fmt_date($b['check_out'], 'D, M j, Y')) ?> &middot; <?= (int) $b['guests'] ?> traveler<?= (int) $b['guests'] === 1 ? '' : 's' ?></p>
     </div>
-    <div class="booking-hero-badges"><?= status_badge($b['status']) ?> <?= status_badge($b['payment_status']) ?></div>
+    <div class="booking-hero-badges"><?= booking_status_badge($b) ?> <?= status_badge($b['payment_status']) ?></div>
   </section>
 
   <?php if ($deadlineOpen): ?>
@@ -65,6 +65,14 @@ customer_page_start('Booking ' . $b['booking_ref']);
       <p>Your seats are held until then. Unpaid bookings may be cancelled after the deadline. Balance: <?= e(peso($balance, true)) ?>.</p>
     </div>
     <div class="deadline-timer" data-countdown="<?= e(iso_datetime($b['payment_deadline'])) ?>" data-countdown-done="Overdue" aria-live="polite">&nbsp;</div>
+  </section>
+  <?php elseif (cancelled_for_nonpayment($b)): ?>
+  <section class="deadline-banner is-overdue" role="status">
+    <div>
+      <strong>Cancelled: payment not received</strong>
+      <p>We didn’t receive payment by <?= e(fmt_date($b['payment_deadline'], 'D, M j, Y \a\t g:i A')) ?>, so this booking was cancelled and its seats were released. Already paid? Contact our office with your proof of payment.</p>
+    </div>
+    <a class="pill-btn pill-btn-light" href="<?= e(url($b['page_url'] ?: 'packages.php')) ?>">Book this trip again</a>
   </section>
   <?php endif; ?>
 
@@ -107,7 +115,17 @@ customer_page_start('Booking ' . $b['booking_ref']);
       <?php if ($b['special_requests']): ?>
       <p class="special-note"><strong>Special requests:</strong> <?= e($b['special_requests']) ?></p>
       <?php endif; ?>
+      <?php if (!cancelled_for_nonpayment($b)): ?>
       <p class="muted small">Pay through our bank or e-wallet partners using your invoice number as the reference. Our team confirms your booking once payment is received.</p>
+      <?php endif; ?>
+      <div class="invoice-actions">
+        <a class="pill-btn pill-btn-cream" href="<?= e(url('account/invoice-pdf.php?ref=' . $b['booking_ref'])) ?>">Download PDF</a>
+        <form method="post" action="<?= e(url('actions/invoice-email.php')) ?>" data-confirm="We’ll send invoice <?= e($b['invoice_no']) ?> as a PDF to <?= e($user['email']) ?>." data-confirm-title="Email this invoice?" data-confirm-ok="Send email" data-confirm-cancel="Not now">
+          <?= csrf_field() ?>
+          <input type="hidden" name="ref" value="<?= e($b['booking_ref']) ?>">
+          <button type="submit" class="pill-btn pill-btn-cream">Email me a copy</button>
+        </form>
+      </div>
     </section>
 
     <aside class="panel booking-side">

@@ -34,13 +34,15 @@ director_page_start('Booking ' . $b['booking_ref'], 'dashboard', $user);
 <a class="back-link" href="<?= e(url('director/index.php')) ?>">&larr; Booking queue</a>
 <div class="console-title">
   <div>
-    <h1><?= e($b['booking_ref']) ?> <?= status_badge($b['status']) ?> <?= status_badge($b['payment_status']) ?></h1>
+    <h1><?= e($b['booking_ref']) ?> <?= booking_status_badge($b) ?> <?= status_badge($b['payment_status']) ?></h1>
     <p class="muted">Invoice <?= e($b['invoice_no']) ?> &middot; booked <?= e(fmt_date($b['created_at'], 'M j, Y g:i A')) ?></p>
   </div>
 </div>
 
 <?php if ($overdue): ?>
 <p class="alert alert-error">Payment deadline passed on <?= e(fmt_date($b['payment_deadline'], 'M j, Y g:i A')) ?>. Consider cancelling to release <?= (int) $b['guests'] ?> seat(s).</p>
+<?php elseif (cancelled_for_nonpayment($b)): ?>
+<p class="alert alert-error">Cancelled automatically: no payment was received by <?= e(fmt_date($b['payment_deadline'], 'M j, Y g:i A')) ?>. The seats were released.</p>
 <?php endif; ?>
 
 <div class="booking-grid">

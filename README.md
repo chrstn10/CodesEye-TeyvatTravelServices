@@ -4,8 +4,8 @@ A full-stack travel agency website for Genshin Impact–inspired tours of the se
 
 - **Public site:** nation pages, package catalog with filters, inquiry form, and the Katheryne helper.
 - **Accounts:** log in / sign up pop-ups; customers log in with email or mobile number, the Director with a username.
-- **Booking:** fixed departure dates with live seats left, itemized invoice, booking ID, payment deadline, and seat locking so two customers can't take the last seat.
-- **Customer portal:** My Bookings (current and past), invoice, payment countdown, passenger records, cancel booking, profile, password and notifications.
+- **Booking:** fixed departure dates with live seats left, itemized invoice, booking ID, payment deadline, and seat locking so two customers can't take the last seat. Unpaid bookings are cancelled automatically once the payment deadline passes.
+- **Customer portal:** My Bookings (current and past), invoice (download as PDF or email a copy), payment countdown, passenger records, cancel booking, profile, password and notifications.
 - **Director portal (admin):** dashboard KPIs, searchable booking queue with quick status and payment updates, package and departure management, passengers, inquiries and profile.
 - **UX:** styled confirmation dialogs, live search while typing, and a mobile layout with a bottom tab bar on phones.
 
@@ -16,7 +16,8 @@ A full-stack travel agency website for Genshin Impact–inspired tours of the se
 | Tool | Version |
 |---|---|
 | [Laragon](https://laragon.org/) (Apache + MySQL/MariaDB + PHP) | Full edition |
-| PHP | 8.0 or newer (tested on 8.3), with the `pdo_mysql` and `mbstring` extensions (on by default in Laragon) |
+| PHP | 8.0 or newer (tested on 8.3), with the `pdo_mysql`, `mbstring` and `dom` extensions (on by default in Laragon). `gd` adds the logo to PDF invoices. |
+| Mailpit | Included with Laragon; catches the site's emails locally (see step 6) |
 | MySQL / MariaDB | MySQL 5.7+ or MariaDB 10.4+ |
 | Browser | Any current Chrome, Edge, Firefox or Safari |
 
@@ -91,6 +92,12 @@ If your MySQL `root` user has a password, add it in quotes right after `-p`, e.g
 
 > Seed dates are relative to the day you load them (`CURDATE()`), so departures, payment deadlines and countdowns always look current. To refresh the dates, run both files again.
 
+**Already have the database from before December 2026?** Instead of reloading everything, you can run the migration, which adds the `bookings.cancel_reason` column. It is safe to run more than once. In HeidiSQL: **File → Run SQL file…** → `database/migrations/2026-12-14_add_cancel_reason.sql`. Or from the Laragon terminal:
+
+```bash
+mysql -u root < database/migrations/2026-12-14_add_cancel_reason.sql
+```
+
 ### 4. Configure the database connection
 
 Settings are in `includes/config.php`. The defaults match a fresh Laragon install:
@@ -123,6 +130,71 @@ Business rules (payment window, login lockout, maximum guests) are set in the sa
 
 Use **Log in** in the header. Directors go straight to the Director portal; customers stay on the page and get a profile menu.
 
+### 6. Email (Mailpit)
+
+The site sends two emails: a copy of the invoice (the **Email me a copy** button on a booking) and a notice when a booking is cancelled for non-payment. By default they go to Laragon's **Mailpit**, which keeps every message locally instead of delivering it.
+
+1. Make sure Mailpit is running in Laragon (recent versions include it and start it with **Start All**).
+2. Open the inbox at <http://localhost:8025>.
+
+Settings are in `includes/config.php`:
+
+```php
+const MAIL_ENABLED    = true;          // false turns all outgoing email off
+const MAIL_HOST       = '127.0.0.1';   // Mailpit SMTP
+const MAIL_PORT       = 1025;
+const MAIL_USERNAME   = '';            // Mailpit needs no login
+const MAIL_PASSWORD   = '';
+const MAIL_ENCRYPTION = '';            // '' for Mailpit, 'tls' or 'ssl' for a real server
+const MAIL_FROM       = 'bookings@primordialhaven.example';
+const APP_URL         = 'http://localhost/CodesEye-TeyvatTravelServices/';  // used in email links
+```
+
+If sending fails, the customer sees a short message and the details go to PHP's error log (the file set by `error_log` in `php.ini`; with Apache that is usually Apache's `error.log`). Never commit real SMTP credentials.
+
+### 7. Automatic cancellation of unpaid bookings
+
+A booking is cancelled automatically when **all** of these are true: it is `pending`, its payment is `unpaid`, nothing has been paid (`amount_paid = 0`), and its `payment_deadline` has passed. Its seats are released, and the customer gets a notification and an email saying payment was not received by the deadline. Partly paid bookings are never cancelled automatically; the Director sees them as overdue on the dashboard.
+
+The check runs in two ways:
+
+- **While the site is in use:** a page visit runs the check at most once a minute (`AUTO_CANCEL_EVERY_SECONDS` in `includes/config.php`).
+- **On a schedule, even when nobody visits:** `scripts/cancel_overdue.php`. It only runs from the command line, never from the browser.
+
+Run it by hand from the Laragon terminal, in the project folder:
+
+```bash
+php scripts/cancel_overdue.php
+```
+
+It prints how many bookings it cancelled. Running it again is safe: a booking is never cancelled twice.
+
+**Schedule it with Windows Task Scheduler** (every 5 minutes). Open **Windows PowerShell** and run these one at a time. Change the paths if Laragon is on another drive.
+
+```powershell
+$php = (Get-ChildItem "C:\laragon\bin\php\*\php.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+```
+
+```powershell
+$action = New-ScheduledTaskAction -Execute $php -Argument '"C:\laragon\www\CodesEye-TeyvatTravelServices\scripts\cancel_overdue.php"'
+```
+
+```powershell
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5)
+```
+
+```powershell
+Register-ScheduledTask -TaskName "Primordial Haven - cancel unpaid bookings" -Action $action -Trigger $trigger
+```
+
+The task only works while Laragon's MySQL is running. To remove it later:
+
+```powershell
+Unregister-ScheduledTask -TaskName "Primordial Haven - cancel unpaid bookings" -Confirm:$false
+```
+
+**To try it with the sample data:** booking **HVN000021** (Jean Gunnhildr) is pending, unpaid and past its deadline, so it is cancelled on the first check. **HVN000025** (Xingqiu Feiyun) is also past its deadline but partly paid, so it stays pending and shows as overdue for the Director.
+
 ### Troubleshooting
 
 | Problem | Fix |
@@ -131,6 +203,9 @@ Use **Log in** in the header. Directors go straight to the Director portal; cust
 | 404 Not Found | The folder must be inside Laragon's `www` folder and be named `CodesEye-TeyvatTravelServices`. |
 | Old dates or missing bookings | Re-run `schema.sql` and then `seed.sql`. |
 | "Too many attempts" when logging in | Wait 60 seconds; 5 failed logins trigger a short lockout. |
+| "PDF invoice isn't available" or emails never send | Make sure the `vendor/` folder exists (it comes with the repository) and check PHP's error log for the reason. |
+| Emails don't show up in Mailpit | Start Mailpit in Laragon and check `MAIL_ENABLED`, `MAIL_HOST` and `MAIL_PORT` in `includes/config.php`. |
+| "Unknown column 'cancel_reason'" in the error log | Run the migration in step 3, or reload `schema.sql` and `seed.sql`. |
 
 ---
 
@@ -187,12 +262,15 @@ CodesEye-TeyvatTravelServices/
 ├── api/                         JSON endpoints (login, register, booking, inquiry, packages, search)
 ├── includes/                    Config, database, auth, validation and page layout helpers
 ├── assets/css, assets/js, assets/img, assets/fonts
-├── database/                    schema.sql, seed.sql, database README
+├── database/                    schema.sql, seed.sql, migrations/, database README
+├── scripts/                     Command-line jobs (cancel_overdue.php for Task Scheduler)
+├── storage/                     Files the app writes at runtime (git-ignored)
+├── vendor/                      Composer libraries: Dompdf (PDF) and PHPMailer (email), committed
 ├── docs/TRANCHE4.md             ERD, requirements, backlog, traceability, test cases
 └── .htaccess                    Redirects old .html links to the new .php pages
 ```
 
-`includes/` and `database/` have their own `.htaccess` files, so Apache never serves the config or SQL files.
+`includes/`, `database/`, `scripts/` and `storage/` have their own `.htaccess` files, and the root `.htaccess` blocks `vendor/` and the Composer files, so Apache never serves them.
 
 ## Security
 
@@ -203,6 +281,17 @@ CodesEye-TeyvatTravelServices/
 - Output is escaped with `htmlspecialchars()`.
 - Logins are rate-limited.
 - Seats are locked with `SELECT … FOR UPDATE` during booking.
+- Invoice PDFs and emails are only for the booking's owner (checked by booking ID and account). The email button needs POST and a CSRF token and is rate-limited.
+
+## Dependencies (Composer)
+
+PDF invoices use [Dompdf](https://github.com/dompdf/dompdf) and emails use [PHPMailer](https://github.com/PHPMailer/PHPMailer). Both are installed with Composer, and the `vendor/` folder is **committed**, so a fresh clone works without running Composer. `.gitattributes` keeps `vendor/` files byte for byte on Windows.
+
+To update the libraries later (Laragon includes Composer), run this in the project folder and commit `composer.lock` and `vendor/`:
+
+```bash
+composer update --no-dev
+```
 
 ---
 
