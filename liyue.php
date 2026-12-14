@@ -189,7 +189,7 @@ $pkg = page_package('liyue');
       </div>
       <?php ob_start(); ?><ul class="itinerary">
         <li>
-          <strong>Arrival &amp; Check-in</strong>
+          <strong>Arrival &amp; Check-In</strong>
           <span>Check-in at Liyue Harbor and a light afternoon walk through the market stalls before
           evening.</span>
           <div class="night-activity">

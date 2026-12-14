@@ -36,7 +36,7 @@ function cancel_overdue_bookings(): int
                            p.name AS package_name, p.accent_color, u.email, u.first_name, u.last_name
                     FROM bookings b JOIN packages p ON p.id = b.package_id JOIN users u ON u.id = b.user_id
                     WHERE b.id = ?', [$id])->fetch();
-            notify((int) $b['user_id'], 'Booking cancelled: payment not received',
+            notify((int) $b['user_id'], 'Booking Cancelled: Payment Not Received',
                 "We didn't receive payment for booking {$b['booking_ref']} ({$b['package_name']} Package) by "
                 . fmt_date($b['payment_deadline'], 'M j, Y g:i A') . ', so it was cancelled and its seats were released.',
                 'account/booking.php?ref=' . $b['booking_ref']);
@@ -74,11 +74,11 @@ function send_autocancel_email(array $b): void
         . '. Booking <strong>' . e($ref) . '</strong> has been cancelled and its seats were released.</p>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 14px;font-size:14px;">'
         . '<tr><td style="' . $cell . 'color:#7a7163;">Package</td><td align="right" style="' . $cell . '">' . e($b['package_name']) . ' Package</td></tr>'
-        . '<tr><td style="' . $cell . 'color:#7a7163;">Travel dates</td><td align="right" style="' . $cell . '">' . e($dates) . '</td></tr>'
+        . '<tr><td style="' . $cell . 'color:#7a7163;">Travel Dates</td><td align="right" style="' . $cell . '">' . e($dates) . '</td></tr>'
         . '<tr><td style="' . $cell . 'color:#7a7163;">Travelers</td><td align="right" style="' . $cell . '">' . (int) $b['guests'] . '</td></tr>'
         . '</table>'
         . '<p style="margin:0;">Already paid? Contact our office with your proof of payment and we’ll sort it out. You’re also welcome to book this trip again while seats last.</p>'
-        . email_button('View booking', $link);
+        . email_button('View Booking', $link);
 
     $text = "Hi {$b['first_name']},\n\n"
         . "We didn't receive payment for invoice {$b['invoice_no']} by the deadline, $deadline. "
@@ -136,11 +136,11 @@ function cancelled_for_nonpayment(array $b): bool
     return $b['status'] === 'cancelled' && ($b['cancel_reason'] ?? null) === 'payment_overdue';
 }
 
-/** Status pill for a booking. Automatic cancellations read "Cancelled: payment not received". */
+/** Status pill for a booking. Automatic cancellations read "Cancelled: Payment Not Received". */
 function booking_status_badge(array $b): string
 {
     if (cancelled_for_nonpayment($b)) {
-        return '<span class="badge badge-cancelled">Cancelled: payment not received</span>';
+        return '<span class="badge badge-cancelled">Cancelled: Payment Not Received</span>';
     }
     return status_badge($b['status']);
 }

@@ -116,9 +116,9 @@ $hasFilters = $qText !== '' || $days !== null || $guests !== null || $maxPrice !
           <div class="filter-field">
             <label for="f-days">Duration</label>
             <select id="f-days" name="days">
-              <option value="">Any length</option>
+              <option value="">Any Length</option>
               <?php foreach ($dayOptions as $d): ?>
-              <option value="<?= (int) $d ?>"<?= $days === $d ? ' selected' : '' ?>><?= (int) $d ?> days</option>
+              <option value="<?= (int) $d ?>"<?= $days === $d ? ' selected' : '' ?>><?= (int) $d ?> Days</option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -127,24 +127,24 @@ $hasFilters = $qText !== '' || $days !== null || $guests !== null || $maxPrice !
             <input type="number" id="f-guests" name="guests" min="1" max="50" value="<?= $guests !== null ? (int) $guests : '' ?>" placeholder="Any">
           </div>
           <div class="filter-field">
-            <label for="f-price">Max price / person</label>
+            <label for="f-price">Max Price / Person</label>
             <select id="f-price" name="max_price">
-              <option value="">Any budget</option>
+              <option value="">Any Budget</option>
               <?php foreach ([13000, 15000, 17000, 20000, 25000] as $b): ?>
               <option value="<?= $b ?>"<?= $maxPrice !== null && (int) $maxPrice === $b ? ' selected' : '' ?>>Up to &#8369;<?= e(num($b)) ?></option>
               <?php endforeach; ?>
             </select>
           </div>
           <div class="filter-field">
-            <label for="f-month">Travel month</label>
+            <label for="f-month">Travel Month</label>
             <select id="f-month" name="month">
-              <option value="">Any month</option>
+              <option value="">Any Month</option>
               <?php foreach ($months as $val => $label): ?>
               <option value="<?= e($val) ?>"<?= $month === $val ? ' selected' : '' ?>><?= e($label) ?></option>
               <?php endforeach; ?>
             </select>
           </div>
-          <label class="filter-check"><input type="checkbox" name="open" value="1"<?= $openOnly ? ' checked' : '' ?>> Open seats only</label>
+          <label class="filter-check"><input type="checkbox" name="open" value="1"<?= $openOnly ? ' checked' : '' ?>> Open Seats Only</label>
           <div class="filter-actions">
             <button type="submit" class="pill-btn pill-btn-gold">Apply</button>
             <?php if ($hasFilters): ?><a class="filter-clear" href="packages.php">Clear</a><?php endif; ?>

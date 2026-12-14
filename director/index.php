@@ -85,12 +85,12 @@ director_page_start('Dashboard', 'dashboard', $user);
     <h1>Director's Dashboard</h1>
     <p class="muted"><?= e(date('l, F j, Y')) ?> &middot; Welcome back, <?= e($user['first_name']) ?>.</p>
   </div>
-  <a class="pill-btn pill-btn-gold" href="<?= e(url('director/packages.php?new=1')) ?>">+ New package</a>
+  <a class="pill-btn pill-btn-gold" href="<?= e(url('director/packages.php?new=1')) ?>">+ New Package</a>
 </div>
 
 <section class="kpi-grid" aria-label="Overview">
   <a class="kpi" href="<?= e(queue_url(['status' => '', 'page' => ''])) ?>">
-    <span class="kpi-label">Total bookings</span>
+    <span class="kpi-label">Total Bookings</span>
     <strong class="kpi-value"><?= (int) $k['total'] ?></strong>
     <span class="kpi-sub"><?= (int) $k['completed'] ?> completed &middot; <?= (int) $k['cancelled'] ?> cancelled</span>
   </a>
@@ -105,12 +105,12 @@ director_page_start('Dashboard', 'dashboard', $user);
     <span class="kpi-sub">Upcoming seat occupancy <?= $occupancy ?>%</span>
   </a>
   <a class="kpi" href="<?= e(url('director/packages.php')) ?>">
-    <span class="kpi-label">Active packages</span>
+    <span class="kpi-label">Active Packages</span>
     <strong class="kpi-value"><?= $activePackages ?></strong>
     <span class="kpi-sub">of <?= $totalPackages ?> total</span>
   </a>
   <div class="kpi kpi-revenue">
-    <span class="kpi-label">Total revenue</span>
+    <span class="kpi-label">Total Revenue</span>
     <strong class="kpi-value"><?= e(peso($k['revenue'])) ?></strong>
     <span class="kpi-sub">Confirmed + completed &middot; <?= e(peso($k['collected'])) ?> collected</span>
   </div>
@@ -118,7 +118,7 @@ director_page_start('Dashboard', 'dashboard', $user);
 
 <section class="panel" id="queue">
   <div class="panel-head">
-    <h2>Booking queue</h2>
+    <h2>Booking Queue</h2>
     <span class="muted" data-live-region="queue-count"><?= $count ?> result<?= $count === 1 ? '' : 's' ?></span>
   </div>
   <form class="filter-bar" method="get" action="<?= e(url('director/index.php')) ?>" data-live>
@@ -126,26 +126,26 @@ director_page_start('Dashboard', 'dashboard', $user);
     <input class="pill-input" type="search" id="f-q" name="q" value="<?= e($qText) ?>" maxlength="60" placeholder="Booking ID, invoice, name, email, package">
     <label class="sr-only" for="f-status">Status</label>
     <select class="pill-input" id="f-status" name="status" data-autosubmit>
-      <option value="">All statuses</option>
+      <option value="">All Statuses</option>
       <?php foreach ($statuses as $s): ?><option value="<?= $s ?>"<?= $fStatus === $s ? ' selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?>
     </select>
     <label class="sr-only" for="f-pay">Payment</label>
     <select class="pill-input" id="f-pay" name="payment" data-autosubmit>
-      <option value="">All payments</option>
+      <option value="">All Payments</option>
       <?php foreach ($payments as $s): ?><option value="<?= $s ?>"<?= $fPay === $s ? ' selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?>
     </select>
     <label class="sr-only" for="f-pkg">Package</label>
     <select class="pill-input" id="f-pkg" name="package" data-autosubmit>
-      <option value="">All packages</option>
+      <option value="">All Packages</option>
       <?php foreach ($packageList as $p): ?><option value="<?= (int) $p['id'] ?>"<?= $fPkg === (int) $p['id'] ? ' selected' : '' ?>><?= e($p['name']) ?></option><?php endforeach; ?>
     </select>
     <label class="sr-only" for="f-sort">Sort</label>
     <select class="pill-input" id="f-sort" name="sort" data-autosubmit>
-      <?php foreach (['newest' => 'Newest first', 'oldest' => 'Oldest first', 'travel' => 'Travel date', 'deadline' => 'Payment deadline', 'amount' => 'Highest amount'] as $kk => $label): ?>
+      <?php foreach (['newest' => 'Newest First', 'oldest' => 'Oldest First', 'travel' => 'Travel Date', 'deadline' => 'Payment Deadline', 'amount' => 'Highest Amount'] as $kk => $label): ?>
       <option value="<?= $kk ?>"<?= $fSort === $kk ? ' selected' : '' ?>><?= e($label) ?></option>
       <?php endforeach; ?>
     </select>
-    <label class="check-inline"><input type="checkbox" name="overdue" value="1"<?= $fOverdue ? ' checked' : '' ?> data-autosubmit> Overdue only</label>
+    <label class="check-inline"><input type="checkbox" name="overdue" value="1"<?= $fOverdue ? ' checked' : '' ?> data-autosubmit> Overdue Only</label>
     <button type="submit" class="pill-btn pill-btn-gold">Filter</button>
     <?php if ($qText !== '' || $fStatus || $fPay || $fPkg || $fOverdue || $fSort !== 'newest'): ?>
     <a class="link-btn" href="<?= e(url('director/index.php')) ?>">Clear</a>
@@ -162,11 +162,11 @@ director_page_start('Dashboard', 'dashboard', $user);
         <tr>
           <th scope="col">Booking</th>
           <th scope="col">Customer</th>
-          <th scope="col">Package &amp; dates</th>
+          <th scope="col">Package &amp; Dates</th>
           <th scope="col" class="num">Guests</th>
           <th scope="col" class="num">Total</th>
           <th scope="col">Status</th>
-          <th scope="col">Quick update</th>
+          <th scope="col">Quick Update</th>
         </tr>
       </thead>
       <tbody>
@@ -193,7 +193,7 @@ director_page_start('Dashboard', 'dashboard', $user);
             <?php elseif ($b['status'] === 'pending'): ?><span class="cell-sub">Due <?= e(fmt_date($b['payment_deadline'], 'M j, g:i A')) ?></span><?php endif; ?>
           </td>
           <td>
-            <form class="quick-update" method="post" action="<?= e(url('actions/director-booking-update.php')) ?>" data-confirm="The customer will be notified about the new status." data-confirm-title="Update booking <?= e($b['booking_ref']) ?>?" data-confirm-ok="Update booking" data-confirm-icon="save">
+            <form class="quick-update" method="post" action="<?= e(url('actions/director-booking-update.php')) ?>" data-confirm="The customer will be notified about the new status." data-confirm-title="Update Booking <?= e($b['booking_ref']) ?>?" data-confirm-ok="Update Booking" data-confirm-icon="save">
               <?= csrf_field() ?>
               <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
               <input type="hidden" name="return" value="<?= e('director/index.php?' . http_build_query(array_intersect_key($_GET, array_flip(['q', 'status', 'payment', 'package', 'sort', 'overdue', 'page'])))) ?>">

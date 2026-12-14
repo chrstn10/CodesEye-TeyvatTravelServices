@@ -13,7 +13,7 @@ $user = require_customer();
 $b = customer_invoice(input($_GET, 'ref'), (int) $user['id']);
 if (!$b) {
     http_response_code(404);
-    render_error_page(404, 'Booking not found', 'We couldn’t find that booking in your account.');
+    render_error_page(404, 'Booking Not Found', 'We couldn’t find that booking in your account.');
 }
 
 $pdf = invoice_pdf($b);

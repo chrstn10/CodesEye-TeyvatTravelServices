@@ -46,6 +46,6 @@ if (!$f->ok()) {
 // Save the new hash, rotate the session ID and notify the account owner.
 q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
 session_regenerate_id(true);
-notify((int) $user['id'], 'Password changed', 'Your account password was changed. If this wasn’t you, contact us right away.');
+notify((int) $user['id'], 'Password Changed', 'Your account password was changed. If this wasn’t you, contact us right away.');
 flash('success', 'Your password has been changed.');
 redirect($page);

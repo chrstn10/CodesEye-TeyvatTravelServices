@@ -30,6 +30,6 @@ if ($booking['status'] !== 'pending' || (float) $booking['amount_paid'] > 0) {
 
 // Cancel (the status check in SQL prevents a double cancel) and notify the customer.
 q("UPDATE bookings SET status = 'cancelled', cancel_reason = 'customer' WHERE id = ? AND status = 'pending'", [$booking['id']]);
-notify((int) $user['id'], 'Booking cancelled', "You cancelled booking $ref for the {$booking['package_name']} Package.", 'account/booking.php?ref=' . $ref);
+notify((int) $user['id'], 'Booking Cancelled', "You cancelled booking $ref for the {$booking['package_name']} Package.", 'account/booking.php?ref=' . $ref);
 flash('success', "Booking $ref has been cancelled.");
 redirect('account/booking.php?ref=' . $ref);

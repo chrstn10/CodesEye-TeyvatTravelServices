@@ -22,7 +22,7 @@ $b = ctype_digit($id)
     : false;
 if (!$b) {
     http_response_code(404);
-    render_error_page(404, 'Booking not found', 'That booking does not exist.');
+    render_error_page(404, 'Booking Not Found', 'That booking does not exist.');
 }
 $items = q("SELECT * FROM booking_items WHERE booking_id = ? ORDER BY item_type = 'addon', id", [$b['id']])->fetchAll();
 $passengers = q('SELECT * FROM passengers WHERE booking_id = ? ORDER BY is_lead DESC, id', [$b['id']])->fetchAll();
@@ -31,7 +31,7 @@ $overdue = $b['status'] === 'pending' && $b['payment_status'] !== 'paid' && strt
 
 director_page_start('Booking ' . $b['booking_ref'], 'dashboard', $user);
 ?>
-<a class="back-link" href="<?= e(url('director/index.php')) ?>">&larr; Booking queue</a>
+<a class="back-link" href="<?= e(url('director/index.php')) ?>">&larr; Booking Queue</a>
 <div class="console-title">
   <div>
     <h1><?= e($b['booking_ref']) ?> <?= booking_status_badge($b) ?> <?= status_badge($b['payment_status']) ?></h1>
@@ -47,19 +47,19 @@ director_page_start('Booking ' . $b['booking_ref'], 'dashboard', $user);
 
 <div class="booking-grid">
   <section class="panel">
-    <div class="panel-head"><h2>Trip &amp; customer</h2></div>
+    <div class="panel-head"><h2>Trip &amp; Customer</h2></div>
     <dl class="ref-grid">
       <div><dt>Package</dt><dd><?= nation_icon($b['slug']) ?> <?= e($b['package_name']) ?></dd></div>
       <div><dt>Departure</dt><dd><?= e(fmt_date($b['check_in'])) ?> &ndash; <?= e(fmt_date($b['check_out'])) ?></dd></div>
-      <div><dt>Departure seats</dt><dd><?= $held ?> / <?= (int) $b['capacity'] ?> held &middot; <?= e(status_label($b['slot_status'])) ?></dd></div>
+      <div><dt>Departure Seats</dt><dd><?= $held ?> / <?= (int) $b['capacity'] ?> held &middot; <?= e(status_label($b['slot_status'])) ?></dd></div>
       <div><dt>Guests</dt><dd><?= (int) $b['guests'] ?> &times; <?= e(peso($b['price_per_person'])) ?></dd></div>
-      <div><dt>Lead contact</dt><dd><?= e($b['contact_first_name'] . ' ' . $b['contact_last_name']) ?><br><?= e($b['contact_email']) ?><br><?= e(display_phone($b['contact_phone'])) ?></dd></div>
+      <div><dt>Lead Contact</dt><dd><?= e($b['contact_first_name'] . ' ' . $b['contact_last_name']) ?><br><?= e($b['contact_email']) ?><br><?= e(display_phone($b['contact_phone'])) ?></dd></div>
       <div><dt>Account</dt><dd><?= e($b['acct_first'] . ' ' . $b['acct_last']) ?><br><?= e($b['acct_email']) ?></dd></div>
-      <div><dt>Payment deadline</dt><dd><?= e(fmt_date($b['payment_deadline'], 'M j, Y g:i A')) ?></dd></div>
-      <div><dt>Last updated</dt><dd><?= e(fmt_date($b['updated_at'], 'M j, Y g:i A')) ?></dd></div>
+      <div><dt>Payment Deadline</dt><dd><?= e(fmt_date($b['payment_deadline'], 'M j, Y g:i A')) ?></dd></div>
+      <div><dt>Last Updated</dt><dd><?= e(fmt_date($b['updated_at'], 'M j, Y g:i A')) ?></dd></div>
     </dl>
     <?php if ($b['special_requests']): ?>
-    <p class="special-note"><strong>Special requests:</strong> <?= e($b['special_requests']) ?></p>
+    <p class="special-note"><strong>Special Requests:</strong> <?= e($b['special_requests']) ?></p>
     <?php endif; ?>
     <div class="table-scroll">
       <table class="invoice-lines">
@@ -79,29 +79,29 @@ director_page_start('Booking ' . $b['booking_ref'], 'dashboard', $user);
   </section>
 
   <aside class="panel booking-side">
-    <h2>Update booking</h2>
-    <form method="post" action="<?= e(url('actions/director-booking-update.php')) ?>" class="stack-form" data-confirm="The customer will be notified about status or payment changes." data-confirm-title="Save booking changes?" data-confirm-ok="Save changes" data-confirm-icon="save">
+    <h2>Update Booking</h2>
+    <form method="post" action="<?= e(url('actions/director-booking-update.php')) ?>" class="stack-form" data-confirm="The customer will be notified about status or payment changes." data-confirm-title="Save Booking Changes?" data-confirm-ok="Save Changes" data-confirm-icon="save">
       <?= csrf_field() ?>
       <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
       <input type="hidden" name="return" value="director/booking.php?id=<?= (int) $b['id'] ?>">
       <div class="field">
-        <label for="u-status">Booking status</label>
+        <label for="u-status">Booking Status</label>
         <select class="pill-input" id="u-status" name="status">
           <?php foreach (['pending', 'confirmed', 'cancelled', 'completed'] as $s): ?><option value="<?= $s ?>"<?= $b['status'] === $s ? ' selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?>
         </select>
       </div>
       <div class="field">
-        <label for="u-pay">Payment status</label>
+        <label for="u-pay">Payment Status</label>
         <select class="pill-input" id="u-pay" name="payment_status">
           <?php foreach (['unpaid', 'partial', 'paid', 'refunded'] as $s): ?><option value="<?= $s ?>"<?= $b['payment_status'] === $s ? ' selected' : '' ?>><?= e(status_label($s)) ?></option><?php endforeach; ?>
         </select>
       </div>
       <div class="field">
-        <label for="u-paid">Amount paid (PHP)</label>
+        <label for="u-paid">Amount Paid (PHP)</label>
         <input class="pill-input" type="number" id="u-paid" name="amount_paid" min="0" max="<?= e((string) $b['total_amount']) ?>" step="0.01" value="<?= e((string) $b['amount_paid']) ?>">
         <p class="field-hint">Must match the payment status (full total when Paid).</p>
       </div>
-      <button type="submit" class="pill-btn pill-btn-gold">Save update</button>
+      <button type="submit" class="pill-btn pill-btn-gold">Save Update</button>
     </form>
     <p class="muted small">The customer is notified of status and payment changes.</p>
   </aside>
@@ -117,7 +117,7 @@ director_page_start('Booking ' . $b['booking_ref'], 'dashboard', $user);
   <?php else: ?>
   <div class="table-scroll">
     <table class="data-table">
-      <thead><tr><th>Name</th><th>Birthdate</th><th>Gender</th><th>Nationality</th><th>ID no.</th><th>Special needs</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Birthdate</th><th>Gender</th><th>Nationality</th><th>ID No.</th><th>Special Needs</th><th></th></tr></thead>
       <tbody>
         <?php foreach ($passengers as $p): ?>
         <tr>

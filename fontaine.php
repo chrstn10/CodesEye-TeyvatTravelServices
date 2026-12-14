@@ -188,7 +188,7 @@ $pkg = page_package('fontaine');
       </div>
       <?php ob_start(); ?><ul class="itinerary">
         <li>
-          <strong>Arrival &amp; Check-in</strong>
+          <strong>Arrival &amp; Check-In</strong>
           <span>Check-in and a first look around the city center's canals.</span>
           <div class="night-activity">
             <span class="time-label">Night 1</span>

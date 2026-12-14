@@ -109,11 +109,11 @@ $pkg = page_package('snezhnaya');
         </div>
         <div class="stop-banner stop-right">
           <img class="stop-banner-img"
-               src="assets/img/stops/frost-bound-valleys.jpg" alt="Frost-bound Valleys, Snezhnaya, Teyvat" loading="lazy">
+               src="assets/img/stops/frost-bound-valleys.jpg" alt="Frost-Bound Valleys, Snezhnaya, Teyvat" loading="lazy">
           <div class="stop-banner-overlay">
             <div class="stop-banner-text">
               <span class="stop-number">2</span>
-              <h3>Frost-bound Valleys</h3>
+              <h3>Frost-Bound Valleys</h3>
               <p>Sweeping valley landscapes blanketed in snow, among the most photographed scenery in the
               entire region.</p>
             </div>
@@ -148,8 +148,8 @@ $pkg = page_package('snezhnaya');
            message, and the nation's stamp with Book Now on the right -->
       <div class="price-panel postcard">
         <figure class="postcard-photo">
-          <img src="assets/img/stops/frost-bound-valleys.jpg" alt="Frost-bound Valleys, Snezhnaya, Teyvat" loading="lazy">
-          <figcaption>Greetings from Frost-bound Valleys</figcaption>
+          <img src="assets/img/stops/frost-bound-valleys.jpg" alt="Frost-Bound Valleys, Snezhnaya, Teyvat" loading="lazy">
+          <figcaption>Greetings from Frost-Bound Valleys</figcaption>
         </figure>
         <div class="postcard-body">
           <div class="price-info">
@@ -197,13 +197,13 @@ $pkg = page_package('snezhnaya');
           </div>
         </li>
         <li>
-          <strong>Frost-bound Valleys Excursion</strong>
-          <span>Full-day guided excursion through the Frost-bound Valleys with photography stops at key
+          <strong>Frost-Bound Valleys Excursion</strong>
+          <span>Full-day guided excursion through the Frost-Bound Valleys with photography stops at key
           viewpoints.</span>
           <div class="night-activity">
             <span class="time-label">Night 2</span>
             <strong>Fireside in the Valleys</strong>
-            <span>An evening by the fire after a full day photographing the Frost-bound Valleys.</span>
+            <span>An evening by the fire after a full day photographing the Frost-Bound Valleys.</span>
           </div>
         </li>
         <li>

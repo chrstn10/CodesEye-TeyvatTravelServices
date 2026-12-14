@@ -78,13 +78,13 @@ function director_page_start(string $title, string $active, array $user): void
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $icon ?></svg>
         <span class="console-nav-label"><?= $label ?></span>
         <span class="console-nav-short" aria-hidden="true"><?= $short[$key] ?></span>
-        <?php if ($key === 'dashboard' && $pending): ?><span class="console-count" title="Pending bookings"><?= $pending ?></span><?php endif; ?>
-        <?php if ($key === 'inquiries' && $newInquiries): ?><span class="console-count" title="New inquiries"><?= $newInquiries ?></span><?php endif; ?>
+        <?php if ($key === 'dashboard' && $pending): ?><span class="console-count" title="Pending Bookings"><?= $pending ?></span><?php endif; ?>
+        <?php if ($key === 'inquiries' && $newInquiries): ?><span class="console-count" title="New Inquiries"><?= $newInquiries ?></span><?php endif; ?>
       </a>
       <?php endforeach; ?>
     </nav>
     <div class="console-side-foot">
-      <a href="<?= e(url('index.php')) ?>" class="console-site-link">View website &rarr;</a>
+      <a href="<?= e(url('index.php')) ?>" class="console-site-link">View Website &rarr;</a>
     </div>
   </aside>
   <div class="console-body">
@@ -93,7 +93,7 @@ function director_page_start(string $title, string $active, array $user): void
         <img src="<?= e(url('assets/img/logo-shadow-transparent.png')) ?>" alt="">
       </a>
       <form class="console-search" method="get" action="<?= e(url('director/index.php')) ?>" role="search" data-quick-search="<?= e(url('api/director-search.php')) ?>">
-        <label class="sr-only" for="console-search">Search bookings</label>
+        <label class="sr-only" for="console-search">Search Bookings</label>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="console-search" name="q" value="<?= e(input($_GET, 'q')) ?>" maxlength="60" placeholder="Search bookings by ID, invoice, name or email" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="console-search-results" aria-autocomplete="list">
         <div class="quick-results" id="console-search-results" role="listbox" aria-label="Search results" hidden></div>
@@ -103,11 +103,11 @@ function director_page_start(string $title, string $active, array $user): void
           <span class="avatar" aria-hidden="true"><?= e(initials($user['first_name'], $user['last_name'])) ?></span>
           <span class="console-user-name"><?= e($user['first_name']) ?><small>Director</small></span>
         </a>
-        <form method="post" action="<?= e(url('actions/logout.php')) ?>" data-confirm="You’ll need to log in again to manage the portal." data-confirm-title="Log out of the Director Portal?" data-confirm-ok="Log out" data-confirm-tone="warn" data-confirm-icon="logout">
+        <form method="post" action="<?= e(url('actions/logout.php')) ?>" data-confirm="You’ll need to log in again to manage the portal." data-confirm-title="Log Out of the Director Portal?" data-confirm-ok="Log Out" data-confirm-tone="warn" data-confirm-icon="logout">
           <?= csrf_field() ?>
           <button type="submit" class="console-logout" aria-label="Log out">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>
-            <span>Log out</span>
+            <span>Log Out</span>
           </button>
         </form>
       </div>

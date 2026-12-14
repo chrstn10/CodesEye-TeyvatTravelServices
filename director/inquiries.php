@@ -44,7 +44,7 @@ director_page_start('Inquiries', 'inquiries', $user);
         <h2><?= e($iq['first_name'] . ' ' . $iq['last_name']) ?> <?= status_badge($iq['status']) ?></h2>
         <p class="muted small"><?= e($iq['email']) ?> &middot; <?= e(display_phone($iq['phone'])) ?> &middot; <?= e(fmt_date($iq['created_at'], 'M j, Y g:i A')) ?></p>
       </div>
-      <form method="post" action="<?= e(url('actions/director-inquiry-update.php')) ?>" class="quick-update" data-confirm="The inquiry will move to the status you picked." data-confirm-title="Update this inquiry?" data-confirm-ok="Update" data-confirm-icon="save">
+      <form method="post" action="<?= e(url('actions/director-inquiry-update.php')) ?>" class="quick-update" data-confirm="The inquiry will move to the status you picked." data-confirm-title="Update This Inquiry?" data-confirm-ok="Update" data-confirm-icon="save">
         <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= (int) $iq['id'] ?>">
         <input type="hidden" name="return" value="director/inquiries.php<?= $fStatus ? '?status=' . e($fStatus) : '' ?>">
@@ -75,9 +75,9 @@ director_page_start('Inquiries', 'inquiries', $user);
       </a>
       <a class="pill-btn pill-btn-cream" href="<?= e($mailto) ?>" data-mailto data-gmail="<?= e($gmail) ?>" data-email="<?= e($iq['email']) ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
-        Open mail app
+        Open Mail App
       </a>
-      <button type="button" class="pill-btn pill-btn-cream" data-copy="<?= e($iq['email']) ?>">Copy email</button>
+      <button type="button" class="pill-btn pill-btn-cream" data-copy="<?= e($iq['email']) ?>">Copy Email</button>
     </div>
   </article>
   <?php endforeach; ?>

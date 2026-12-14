@@ -96,7 +96,7 @@ window.PHModal = (function () {
       '<section class="form-card form-confirm-card" role="alertdialog" aria-modal="true"' +
       ' aria-labelledby="form-confirm-title" aria-describedby="form-confirm-text">' +
       '<button type="button" class="form-close" data-confirm-choice="cancel" aria-label="Cancel">&times;</button>' +
-      '<h2 id="form-confirm-title">Save your inputs?</h2>' +
+      '<h2 id="form-confirm-title">Save Your Inputs?</h2>' +
       '<p id="form-confirm-text">Your inputs will be lost if you don\u2019t save them.</p>' +
       '<div class="form-actions form-actions-confirm">' +
       '<button type="button" class="pill-btn pill-btn-light" data-confirm-choice="cancel">Cancel</button>' +

@@ -34,8 +34,8 @@
       '<button type="button" class="kath-bubble-close" aria-label="Dismiss message">&times;</button>' +
     "</div>" +
     '<nav class="kath-actions" id="kath-actions" aria-label="Katheryne\'s options">' +
-      '<a class="kath-action kath-action-inquiry" href="#inquire" data-open-form="inquiry" data-package="' + pageNation + '" data-return-focus=".kath-launcher">Send an inquiry</a>' +
-      '<a class="kath-action kath-action-book" href="#book" data-open-form="booking" data-package="' + pageNation + '" data-return-focus=".kath-launcher">Book a trip</a>' +
+      '<a class="kath-action kath-action-inquiry" href="#inquire" data-open-form="inquiry" data-package="' + pageNation + '" data-return-focus=".kath-launcher">Send an Inquiry</a>' +
+      '<a class="kath-action kath-action-book" href="#book" data-open-form="booking" data-package="' + pageNation + '" data-return-focus=".kath-launcher">Book a Trip</a>' +
     "</nav>" +
     '<button type="button" class="kath-launcher" aria-label="Katheryne: show options" aria-expanded="false" aria-controls="kath-actions" aria-describedby="kath-tooltip">' +
       '<img src="' + ICON_SRC + '" alt="" width="88" height="88">' +

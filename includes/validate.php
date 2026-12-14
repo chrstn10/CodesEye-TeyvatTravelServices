@@ -228,7 +228,7 @@ function validate_passenger(array $row, string $prefix = ''): array
 /** Readable label for a stored gender value. */
 function gender_label(?string $g): string
 {
-    $map = ['female' => 'Female', 'male' => 'Male', 'other' => 'Other', 'prefer_not' => 'Prefer not to say'];
+    $map = ['female' => 'Female', 'male' => 'Male', 'other' => 'Other', 'prefer_not' => 'Prefer Not to Say'];
     return $map[$g] ?? '—';
 }
 

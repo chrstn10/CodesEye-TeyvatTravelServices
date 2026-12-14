@@ -75,7 +75,7 @@ function booking_card(array $b, string $today): void
         </div>
         <p class="trip-card-ref">Booking <strong><?= e($b['booking_ref']) ?></strong> &middot; booked <?= e(fmt_date($b['created_at'])) ?></p>
         <dl class="trip-card-facts">
-          <div><dt>Travel dates</dt><dd class="trip-dates"><?= e(fmt_date($b['check_in'], 'M j')) ?> &ndash; <?= e(fmt_date($b['check_out'])) ?></dd></div>
+          <div><dt>Travel Dates</dt><dd class="trip-dates"><?= e(fmt_date($b['check_in'], 'M j')) ?> &ndash; <?= e(fmt_date($b['check_out'])) ?></dd></div>
           <div><dt>Travelers</dt><dd><?= (int) $b['guests'] ?></dd></div>
           <div><dt>Total</dt><dd><?= e(peso($b['total_amount'])) ?></dd></div>
           <div><dt>Payment</dt><dd><?= status_badge($b['payment_status']) ?></dd></div>
@@ -83,7 +83,7 @@ function booking_card(array $b, string $today): void
         <?php if ($deadlineOpen): ?>
         <p class="trip-card-deadline" data-countdown-wrap>
           Pay by <strong><?= e(fmt_date($b['payment_deadline'], 'M j, Y g:i A')) ?></strong>
-          &middot; <span data-countdown="<?= e(iso_datetime($b['payment_deadline'])) ?>" data-countdown-done="Payment overdue">&nbsp;</span>
+          &middot; <span data-countdown="<?= e(iso_datetime($b['payment_deadline'])) ?>" data-countdown-done="Payment Overdue">&nbsp;</span>
         </p>
         <?php elseif ($b['status'] === 'confirmed' && $days >= 0): ?>
         <p class="trip-card-countdown"><?= $days === 0 ? 'Departs today!' : 'Departs in <strong>' . $days . '</strong> day' . ($days === 1 ? '' : 's') ?></p>
@@ -93,7 +93,7 @@ function booking_card(array $b, string $today): void
         <?php if (in_array($b['status'], ['pending', 'confirmed'], true) && (int) $b['passenger_count'] < (int) $b['guests']): ?>
         <p class="trip-card-warn">Passenger details missing for <?= (int) $b['guests'] - (int) $b['passenger_count'] ?> traveler(s).</p>
         <?php endif; ?>
-        <a class="pill-btn pill-btn-gold trip-card-btn" href="<?= e(url('account/booking.php?ref=' . $b['booking_ref'])) ?>">View booking details</a>
+        <a class="pill-btn pill-btn-gold trip-card-btn" href="<?= e(url('account/booking.php?ref=' . $b['booking_ref'])) ?>">View Booking Details</a>
       </div>
     </article>
 <?php
@@ -105,11 +105,11 @@ customer_page_start($tabs[$tab]);
   <div class="account-hero-inner">
     <span class="avatar avatar-lg" aria-hidden="true"><?= e(initials($user['first_name'], $user['last_name'])) ?></span>
     <div>
-      <p class="eyebrow">Welcome back, traveler</p>
+      <p class="eyebrow">Welcome Back, Traveler</p>
       <h1><?= e($user['first_name'] . ' ' . $user['last_name']) ?></h1>
       <p class="account-hero-meta"><?= e($user['email']) ?> &middot; <?= e(display_phone($user['phone'])) ?> &middot; member since <?= e(fmt_date($user['created_at'], 'F Y')) ?></p>
     </div>
-    <a href="<?= e(url('packages.php')) ?>" class="pill-btn pill-btn-gold account-hero-cta">Plan a new trip</a>
+    <a href="<?= e(url('packages.php')) ?>" class="pill-btn pill-btn-gold account-hero-cta">Plan a New Trip</a>
   </div>
   <nav class="account-tabs" aria-label="Account sections">
     <?php foreach ($tabs as $key => $label): ?>
@@ -123,31 +123,31 @@ customer_page_start($tabs[$tab]);
 <div class="account-wrap">
 <?php if ($tab === 'overview'): ?>
   <section class="stat-grid" aria-label="Your travel at a glance">
-    <div class="stat-card"><span class="stat-label">Total bookings</span><strong class="stat-value"><?= $stats['total'] ?></strong></div>
-    <div class="stat-card"><span class="stat-label">Upcoming trips</span><strong class="stat-value"><?= $stats['upcoming'] ?></strong></div>
-    <div class="stat-card<?= $stats['pending'] ? ' stat-card-alert' : '' ?>"><span class="stat-label">Awaiting payment</span><strong class="stat-value"><?= $stats['pending'] ?></strong></div>
-    <div class="stat-card"><span class="stat-label">Paid so far</span><strong class="stat-value stat-value-sm"><?= e(peso($stats['spent'])) ?></strong></div>
+    <div class="stat-card"><span class="stat-label">Total Bookings</span><strong class="stat-value"><?= $stats['total'] ?></strong></div>
+    <div class="stat-card"><span class="stat-label">Upcoming Trips</span><strong class="stat-value"><?= $stats['upcoming'] ?></strong></div>
+    <div class="stat-card<?= $stats['pending'] ? ' stat-card-alert' : '' ?>"><span class="stat-label">Trips to Pay</span><strong class="stat-value"><?= $stats['pending'] ?></strong></div>
+    <div class="stat-card"><span class="stat-label">Paid Trips Amount</span><strong class="stat-value stat-value-sm"><?= e(peso($stats['spent'])) ?></strong></div>
   </section>
 
   <div class="overview-grid">
     <section class="panel">
-      <div class="panel-head"><h2>Next journey</h2><a href="<?= e(url('account/index.php?tab=bookings')) ?>">All bookings &rarr;</a></div>
+      <div class="panel-head"><h2>Next Journey</h2><a href="<?= e(url('account/index.php?tab=bookings')) ?>">All Bookings &rarr;</a></div>
       <?php if ($nextTrip): booking_card($nextTrip, $today); else: ?>
       <div class="empty-state">
         <p>No upcoming trips yet. Seven nations are waiting for you.</p>
-        <a href="<?= e(url('packages.php')) ?>" class="pill-btn pill-btn-gold">Browse packages</a>
+        <a href="<?= e(url('packages.php')) ?>" class="pill-btn pill-btn-gold">Browse Packages</a>
       </div>
       <?php endif; ?>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>Latest updates</h2><a href="<?= e(url('account/index.php?tab=notifications')) ?>">See all &rarr;</a></div>
+      <div class="panel-head"><h2>Latest Updates</h2><a href="<?= e(url('account/index.php?tab=notifications')) ?>">See All &rarr;</a></div>
       <?php if (!$notifications): ?>
       <p class="muted">Nothing new yet.</p>
       <?php else: ?>
       <ul class="notif-list notif-list-compact">
         <?php foreach (array_slice($notifications, 0, 4) as $n): ?>
         <li class="notif<?= $n['is_read'] ? '' : ' notif-unread' ?>">
-          <strong><?= e($n['title']) ?></strong>
+          <strong><?= e(notification_title($n['title'])) ?></strong>
           <p><?= e($n['message']) ?></p>
           <time datetime="<?= e(iso_datetime($n['created_at'])) ?>"><?= e(fmt_date($n['created_at'], 'M j, g:i A')) ?></time>
         </li>
@@ -166,7 +166,7 @@ customer_page_start($tabs[$tab]);
   <?php if (!$list): ?>
   <div class="empty-state">
     <p><?= $view === 'past' ? 'No past trips yet.' : 'You have no current bookings.' ?></p>
-    <a href="<?= e(url('packages.php')) ?>" class="pill-btn pill-btn-gold">Find a departure</a>
+    <a href="<?= e(url('packages.php')) ?>" class="pill-btn pill-btn-gold">Find a Departure</a>
   </div>
   <?php else: ?>
   <div class="trip-list">
@@ -181,7 +181,7 @@ customer_page_start($tabs[$tab]);
       <?php if ($unread): ?>
       <form method="post" action="<?= e(url('actions/notifications-read.php')) ?>">
         <?= csrf_field() ?>
-        <button type="submit" class="link-btn">Mark all as read</button>
+        <button type="submit" class="link-btn">Mark All as Read</button>
       </form>
       <?php endif; ?>
     </div>
@@ -192,7 +192,7 @@ customer_page_start($tabs[$tab]);
       <?php foreach ($notifications as $n): ?>
       <li class="notif<?= $n['is_read'] ? '' : ' notif-unread' ?>">
         <div class="notif-body">
-          <strong><?= e($n['title']) ?></strong>
+          <strong><?= e(notification_title($n['title'])) ?></strong>
           <p><?= e($n['message']) ?></p>
           <time datetime="<?= e(iso_datetime($n['created_at'])) ?>"><?= e(fmt_date($n['created_at'], 'M j, Y g:i A')) ?></time>
         </div>
@@ -204,7 +204,7 @@ customer_page_start($tabs[$tab]);
           <form method="post" action="<?= e(url('actions/notifications-read.php')) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= (int) $n['id'] ?>">
-            <button type="submit" class="link-btn">Mark read</button>
+            <button type="submit" class="link-btn">Mark Read</button>
           </form>
           <?php endif; ?>
         </div>
@@ -218,16 +218,16 @@ customer_page_start($tabs[$tab]);
   <div class="settings-grid">
     <section class="panel" id="profile">
       <div class="panel-head"><h2>Profile</h2></div>
-      <form method="post" action="<?= e(url('actions/account-profile.php')) ?>" class="stack-form" novalidate data-confirm="Your name, email and mobile number will be updated." data-confirm-title="Save profile changes?" data-confirm-ok="Save changes" data-confirm-icon="save">
+      <form method="post" action="<?= e(url('actions/account-profile.php')) ?>" class="stack-form" novalidate data-confirm="Your name, email and mobile number will be updated." data-confirm-title="Save Profile Changes?" data-confirm-ok="Save Changes" data-confirm-icon="save">
         <?= csrf_field() ?>
         <div class="form-row-2">
           <div class="field">
-            <label for="pf-first">First name</label>
+            <label for="pf-first">First Name</label>
             <input class="pill-input" id="pf-first" name="first_name" maxlength="60" required value="<?= e(old($pIn, 'first_name', $user['first_name'])) ?>"<?= invalid_attr($pErr, 'first_name') ?>>
             <?= field_error($pErr, 'first_name') ?>
           </div>
           <div class="field">
-            <label for="pf-last">Last name</label>
+            <label for="pf-last">Last Name</label>
             <input class="pill-input" id="pf-last" name="last_name" maxlength="60" required value="<?= e(old($pIn, 'last_name', $user['last_name'])) ?>"<?= invalid_attr($pErr, 'last_name') ?>>
             <?= field_error($pErr, 'last_name') ?>
           </div>
@@ -238,36 +238,36 @@ customer_page_start($tabs[$tab]);
           <?= field_error($pErr, 'email') ?>
         </div>
         <div class="field">
-          <label for="pf-phone">Mobile number</label>
+          <label for="pf-phone">Mobile Number</label>
           <input class="pill-input" type="tel" id="pf-phone" name="phone" maxlength="16" required placeholder="09XXXXXXXXX" value="<?= e(old($pIn, 'phone', $user['phone'])) ?>"<?= invalid_attr($pErr, 'phone') ?>>
           <?= field_error($pErr, 'phone') ?>
         </div>
-        <button type="submit" class="pill-btn pill-btn-gold">Save changes</button>
+        <button type="submit" class="pill-btn pill-btn-gold">Save Changes</button>
       </form>
     </section>
 
     <section class="panel" id="security">
-      <div class="panel-head"><h2>Log-in &amp; security</h2></div>
+      <div class="panel-head"><h2>Log-In &amp; Security</h2></div>
       <p class="muted">Last login: <?= e(fmt_date($user['last_login_at'], 'M j, Y g:i A')) ?></p>
-      <form method="post" action="<?= e(url('actions/account-password.php')) ?>" class="stack-form" novalidate autocomplete="off" data-confirm="You’ll use the new password the next time you log in." data-confirm-title="Change your password?" data-confirm-ok="Change password" data-confirm-tone="warn" data-confirm-icon="key">
+      <form method="post" action="<?= e(url('actions/account-password.php')) ?>" class="stack-form" novalidate autocomplete="off" data-confirm="You’ll use the new password the next time you log in." data-confirm-title="Change Your Password?" data-confirm-ok="Change Password" data-confirm-tone="warn" data-confirm-icon="key">
         <?= csrf_field() ?>
         <div class="field">
-          <label for="pw-current">Current password</label>
+          <label for="pw-current">Current Password</label>
           <input class="pill-input" type="password" id="pw-current" name="current_password" required autocomplete="current-password"<?= invalid_attr($sErr, 'current_password') ?>>
           <?= field_error($sErr, 'current_password') ?>
         </div>
         <div class="field">
-          <label for="pw-new">New password</label>
+          <label for="pw-new">New Password</label>
           <input class="pill-input" type="password" id="pw-new" name="new_password" required minlength="8" maxlength="72" autocomplete="new-password"<?= invalid_attr($sErr, 'new_password') ?>>
           <p class="field-hint">8–72 characters with at least one letter and one number.</p>
           <?= field_error($sErr, 'new_password') ?>
         </div>
         <div class="field">
-          <label for="pw-confirm">Confirm new password</label>
+          <label for="pw-confirm">Confirm New Password</label>
           <input class="pill-input" type="password" id="pw-confirm" name="confirm_password" required autocomplete="new-password"<?= invalid_attr($sErr, 'confirm_password') ?>>
           <?= field_error($sErr, 'confirm_password') ?>
         </div>
-        <button type="submit" class="pill-btn pill-btn-gold">Change password</button>
+        <button type="submit" class="pill-btn pill-btn-gold">Change Password</button>
       </form>
     </section>
   </div>

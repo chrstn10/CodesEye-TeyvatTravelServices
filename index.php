@@ -96,7 +96,7 @@ $faqPkg = package_by_slug('liyue') ?: ($homePackages[0] ?? ['name' => 'Liyue', '
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Meet the Director</span>
-        <h2 class="nowrap-heading">A Traveler First, <span class="accent-gold">now an Owner</span></h2>
+        <h2 class="nowrap-heading">A Traveler First, <span class="accent-gold">Now an Owner</span></h2>
       </div>
       <div class="profile-wrap">
         <div class="photo-frame-wrap">
@@ -179,7 +179,7 @@ $faqPkg = package_by_slug('liyue') ?: ($homePackages[0] ?? ['name' => 'Liyue', '
           <?php endforeach; ?>
         </div>
       </div>
-      <p class="nations-more"><a href="<?= e(url('packages.php')) ?>" class="btn btn-outline">See all packages &amp; departure dates</a></p>
+      <p class="nations-more"><a href="<?= e(url('packages.php')) ?>" class="btn btn-outline">See All Packages &amp; Departure Dates</a></p>
     </div>
   </section>
 
