@@ -266,7 +266,6 @@ CodesEye-TeyvatTravelServices/
 ├── scripts/                     Command-line jobs (cancel_overdue.php for Task Scheduler)
 ├── storage/                     Files the app writes at runtime (git-ignored)
 ├── vendor/                      Composer libraries: Dompdf (PDF) and PHPMailer (email), committed
-├── docs/TRANCHE4.md             ERD, requirements, backlog, traceability, test cases
 └── .htaccess                    Redirects old .html links to the new .php pages
 ```
 
@@ -346,4 +345,4 @@ Before committing, make sure `includes/config.php` has `DB_PASS = ''`.
 
 ## Documentation
 
-See [`docs/TRANCHE4.md`](docs/TRANCHE4.md) for the updated ERD, functional and non-functional requirements, product backlog, traceability matrix, verification test cases, security notes and walkthrough script. Database details are also in [`database/README.md`](database/README.md).
+Database details (tables, relationships, setup and sample data) are in [`database/README.md`](database/README.md).
