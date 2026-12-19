@@ -200,13 +200,13 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
 }
 
-/** Rejects the request (419) unless the token from the form field or X-CSRF-Token header matches. */
+/** Rejects the request (403) unless the token from the form field or X-CSRF-Token header matches. */
 function verify_csrf(): void
 {
     $sent = $_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     if (!is_string($sent) || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $sent)) {
         if (is_json_request()) {
-            json_response(['ok' => false, 'message' => 'Your session expired. Please refresh the page and try again.'], 419);
+            json_response(['ok' => false, 'message' => 'Your session expired. Please refresh the page and try again.'], 403);
         }
         flash('error', 'Your session expired. Please try again.');
         redirect(safe_return_path($_POST['return'] ?? '', 'index.php'));
