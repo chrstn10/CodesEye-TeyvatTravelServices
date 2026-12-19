@@ -1,4 +1,7 @@
-/* Tour Packages filter */
+/**
+ * Home page nation filter: shows only the nation cards that match the
+ * chosen trip length and group size.
+ */
 (function () {
   "use strict";
 
@@ -40,7 +43,7 @@
   guestSelect.addEventListener("change", applyFilters);
 
   if (resetBtn) {
-    // "show all packages": reset both filters to All.
+    // Show all packages: reset both filters to All.
     resetBtn.addEventListener("click", function () {
       durationSelect.value = "all";
       guestSelect.value = "all";

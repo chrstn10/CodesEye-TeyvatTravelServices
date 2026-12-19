@@ -1,0 +1,2 @@
+# Third-party libraries are stored and checked out byte for byte (no line-ending changes).
+vendor/** -text

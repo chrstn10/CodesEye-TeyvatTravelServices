@@ -1,23 +1,25 @@
-/* Reusable pop-up for every form on the site.
-   One modal per page, created the first time a form is opened. Each form
-   (Booking now, Inquiry later) registers itself once:
-
-     PHModal.register("booking", { mount: function (container, api) { ... } });
-
-   mount() builds the form inside `container` the first time it opens and
-   returns an object with:
-     open(options)     called every time the form is shown
-     onClose()         optional, called when the pop-up closes
-     askBeforeClose()  optional, true = confirm before X / background / Esc closes
-     save(), discard() optional, run by the confirmation's Save / Discard
-   `api` gives the form: close() (no confirmation), setLabel(headingId), scrollTop().
-
-   Opening a form:
-     - any link or button with data-open-form="booking" (optional
-       data-package="liyue" to preselect a package), or
-     - a page address ending in #book / #book=liyue (Booking) or
-       #inquire / #inquire=liyue (Inquiry), or
-     - PHModal.open("booking", { package: "liyue" }) from code. */
+/**
+ * PHModal: the shared pop-up used by every form on the site.
+ *
+ * One pop-up per page, built the first time a form opens. Each form
+ * registers itself once:
+ *
+ *   PHModal.register("booking", { mount: function (container, api) { ... } });
+ *
+ * mount() builds the form inside `container` on first open and returns:
+ *   open(options)      called every time the form is shown
+ *   onClose()          optional, called when the pop-up closes
+ *   askBeforeClose()   optional, true = confirm before X / backdrop / Esc closes
+ *   save(), discard()  optional, run by the confirmation's Save / Discard
+ * `api` gives the form close() (no confirmation), setLabel(headingId) and scrollTop().
+ *
+ * A form opens from:
+ *   - any link or button with data-open-form="booking" (optional
+ *     data-package="liyue" preselects a package),
+ *   - a page address ending in #book, #book=liyue, #inquire, #inquire=liyue,
+ *     #login or #signup, or
+ *   - PHModal.open("booking", { package: "liyue" }) in code.
+ */
 window.PHModal = (function () {
   "use strict";
 
@@ -32,10 +34,10 @@ window.PHModal = (function () {
   var closeTimer = null;
   var confirmLayer = null;    // "Save your inputs?" box
   var confirmReturnFocus = null;
-  var CLOSE_MS = 180; // matches the fade-out in forms.css
+  var CLOSE_MS = 180; // Matches the fade-out in forms.css.
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Adds a form (booking or inquiry) so it can be opened by name.
+  // Adds a form (e.g. booking, inquiry, login) so it can be opened by name.
   function register(name, def) {
     forms[name] = { def: def, instance: null, container: null };
   }
@@ -94,7 +96,7 @@ window.PHModal = (function () {
       '<section class="form-card form-confirm-card" role="alertdialog" aria-modal="true"' +
       ' aria-labelledby="form-confirm-title" aria-describedby="form-confirm-text">' +
       '<button type="button" class="form-close" data-confirm-choice="cancel" aria-label="Cancel">&times;</button>' +
-      '<h2 id="form-confirm-title">Save your inputs?</h2>' +
+      '<h2 id="form-confirm-title">Save Your Inputs?</h2>' +
       '<p id="form-confirm-text">Your inputs will be lost if you don\u2019t save them.</p>' +
       '<div class="form-actions form-actions-confirm">' +
       '<button type="button" class="pill-btn pill-btn-light" data-confirm-choice="cancel">Cancel</button>' +
@@ -128,6 +130,7 @@ window.PHModal = (function () {
     else close();
   }
 
+  /** Shows the "Save your inputs?" box over the form. */
   function showConfirm() {
     if (!confirmLayer.hidden) return;
     confirmReturnFocus = document.activeElement;
@@ -136,6 +139,7 @@ window.PHModal = (function () {
     confirmLayer.querySelector('[data-confirm-choice="save"]').focus();
   }
 
+  /** Hides the "Save your inputs?" box, optionally returning focus to the form. */
   function hideConfirm(restoreFocus) {
     if (!confirmLayer || confirmLayer.hidden) return;
     confirmLayer.hidden = true;
@@ -146,6 +150,7 @@ window.PHModal = (function () {
     confirmReturnFocus = null;
   }
 
+  /** Handles the Save / Discard / Cancel choice, then closes if needed. */
   function choose(choice) {
     var entry = currentName ? forms[currentName] : null;
     hideConfirm(choice === "cancel");
@@ -203,6 +208,8 @@ window.PHModal = (function () {
   function open(name, options) {
     var entry = forms[name];
     if (!entry) return false;
+    // A form can refuse to open (e.g. Booking sends guests to Log in first).
+    if (entry.def.guard && entry.def.guard(options || {}) === false) return false;
     build();
     if (currentName && currentName !== name) close(true);
 
@@ -285,6 +292,9 @@ window.PHModal = (function () {
     var name = trigger.getAttribute("data-open-form");
     if (!forms[name]) return;
     e.preventDefault();
+    // Close an open account menu first.
+    var menu = document.querySelector(".profile-menu-list:not([hidden])");
+    if (menu) menu.hidden = true;
     // data-return-focus="selector": where keyboard focus goes after closing,
     // for triggers that are hidden by then (like Katheryne's menu buttons).
     var back = trigger.getAttribute("data-return-focus");
@@ -294,12 +304,11 @@ window.PHModal = (function () {
     });
   });
 
-  // A page address ending in #book / #book=liyue opens the Booking form,
-  // and #inquire / #inquire=liyue opens the Inquiry form, on arrival.
-  var HASH_FORMS = { book: "booking", inquire: "inquiry" };
-  // Opens a form when the address ends in #book or #inquire (optionally =nation).
+  // A page address ending in #book, #inquire, #login or #signup (optionally =nation) opens that form on arrival.
+  var HASH_FORMS = { book: "booking", inquire: "inquiry", login: "login", signup: "signup" };
+  // Opens the form named by the address's # part, if any.
   function openFromHash() {
-    var m = /^#(book|inquire)(?:=([a-z]+))?$/.exec(location.hash);
+    var m = /^#(book|inquire|login|signup)(?:=([a-z][a-z0-9-]*))?$/.exec(location.hash);
     if (!m) return;
     history.replaceState(null, "", location.pathname + location.search);
     open(HASH_FORMS[m[1]], { package: m[2] || "" });

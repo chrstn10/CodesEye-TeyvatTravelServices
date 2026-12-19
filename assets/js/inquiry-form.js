@@ -1,4 +1,11 @@
-/* Travel Inquiry Form, shown in the site-wide pop-up */
+/**
+ * Travel Inquiry form, shown in the shared pop-up (form-modal.js).
+ *
+ * Two steps: the form, then a "submitted" notice that counts down back to
+ * the homepage. Sends to api/inquiry.php; drafts are kept while typing so
+ * nothing is lost on close or reload. Logged-in customers get their name,
+ * email and phone filled in.
+ */
 (function () {
   "use strict";
 
@@ -14,7 +21,7 @@
   <section class="form-card" id="inquiry-step-1" aria-labelledby="inquiry-step-1-title">
     <button type="button" class="form-close" data-modal-close aria-label="Close inquiry form">&times;</button>
     <header class="form-head">
-      <img class="form-logo" src="assets/img/logo-shadow-transparent.png" alt="Primordial Haven">
+      <img class="form-logo" src="${(window.PH_ROOT || "")}assets/img/logo-shadow-transparent.png" alt="Primordial Haven">
       <h2 id="inquiry-step-1-title" tabindex="-1">Travel Inquiry Form</h2>
     </header>
 
@@ -62,8 +69,8 @@
       <div class="field">
         <label class="field-label" for="inquiry-destination">Where would you like to travel? <span class="opt">(optional)</span></label>
         <select class="pill-input pill-select" id="inquiry-destination" name="destination" aria-describedby="inquiry-destination-error">
-          <option value="" selected>Select a nation</option>
-          <!-- The 7 nations come from assets/js/packages.js; "Others" is added last -->
+          <option value="" selected>Select a Nation</option>
+          <!-- Packages come from the database (window.PH_PACKAGES); "Others" is added last -->
         </select>
         <p class="field-error" id="inquiry-destination-error" hidden></p>
       </div>
@@ -131,9 +138,10 @@
     var submitError = $("submit-error");
     var countdownEl = $("countdown");
 
-    // Form state.
+    // After the first Submit, errors update while typing.
     var triedSubmit = false; // after the first "Submit", errors update as you type
     var currentStep = 1;
+    // Replaced by startCountdown(); stops the countdown on the notice.
     var stopCountdown = function () {};
 
     /* ---------- Destination dropdown: 7 nations + "Others" ---------- */
@@ -234,22 +242,15 @@
     });
 
     /* ---------- Submitting ----------
-       There's no backend yet, so this only pretends to send the inquiry.
-       To save inquiries for real later, replace the body of sendInquiry()
-       with a request to your server, for example:
-
-         return fetch("/api/inquiries", {
-           method: "POST",
-           headers: { "Content-Type": "application/json" },
-           body: JSON.stringify(inquiry)
-         }).then(function (res) {
-           if (!res.ok) throw new Error("Server responded " + res.status);
-         });
-
-       The server would then check the data again and insert it into your
-       database (for example an "inquiries" table with these columns). */
+       Sends the inquiry to api/inquiry.php, which validates it again and
+       saves it for the Director (Director Portal > Inquiries). */
     function sendInquiry(inquiry) {
-      return new Promise(function (resolve) { setTimeout(resolve, 400); });
+      return F.postJSON("api/inquiry.php", inquiry).then(function (res) {
+        if (res.body.ok) return res.body;
+        var err = new Error(res.body.message || "Server responded " + res.status);
+        err.fieldErrors = res.body.errors || {};
+        throw err;
+      });
     }
 
     // Everything the visitor entered, in one object ready to send.
@@ -259,11 +260,11 @@
         lastName: d.lastName,
         email: d.email,
         phone: F.formatPhone(d.phone),
-        guests: d.guests ? Number(d.guests) : null,     // optional
-        destination: d.destination || null,             // nation slug, "others", or null
-        budget: d.budget ? Number(d.budget.replace(/,/g, "")) : null, // PHP, optional
+        guests: d.guests ? Number(d.guests) : null,     // Optional.
+        destination: d.destination || null,             // Nation slug, "others", or null.
+        budget: d.budget ? Number(d.budget.replace(/,/g, "")) : null, // In PHP; optional.
         message: d.message,
-        page: location.pathname.split("/").pop() || "index.html",
+        page: location.pathname.split("/").pop() || "index.php",
         submittedAt: new Date().toISOString()
       };
     }
@@ -293,8 +294,10 @@
         F.showErrors(fields, {});
         showStep(2);
         startCountdown();
-      }).catch(function () {
-        submitError.textContent = "Sorry, we couldn't send your inquiry. Please try again, or contact us through the details in the footer.";
+      }).catch(function (err) {
+        if (err && err.fieldErrors) F.showServerErrors(fields, err.fieldErrors);
+        submitError.textContent = (err && err.fieldErrors && err.message) ||
+          "Sorry, we couldn't send your inquiry. Please try again, or contact us through the details in the footer.";
         submitError.hidden = false;
       }).then(function () {
         submitBtn.disabled = false;
@@ -325,6 +328,15 @@
         stopCountdown();
         var saved = F.load(DRAFT_KEY);
         if (saved && saved.data) fillForm(saved.data);
+        // Logged in: fill in the account's name, email and phone.
+        var session = window.PH_SESSION || {};
+        if (session.loggedIn) {
+          if (!fields.firstName.value) fields.firstName.value = session.firstName || "";
+          if (!fields.lastName.value) fields.lastName.value = session.lastName || "";
+          if (!fields.email.value) fields.email.value = session.email || "";
+          if (!fields.phone.value || fields.phone.value === "(+63) 9") fields.phone.value = session.phone || "";
+          F.fixPhone(fields.phone);
+        }
 
         var theme = document.body.getAttribute("data-theme") || "";
         var preselect = isNation(options.package || "") ? options.package : (isNation(theme) ? theme : "");
@@ -357,5 +369,21 @@
     };
   }
 
-  window.PHModal.register("inquiry", { mount: mount });
+  // Inquiries are sent TO the Director, so the Director can't send one.
+  window.PHModal.register("inquiry", {
+    mount: mount,
+    guard: function () {
+      var session = window.PH_SESSION || {};
+      if (session.loggedIn && session.role === "director") {
+        window.PHDirectorNotice({
+          title: "Inquiries come to you",
+          message: "You’re logged in as the Director, so you can’t send an inquiry. Customer inquiries arrive in the Director Portal, where you can reply to them.",
+          ok: "Open Inquiries",
+          href: "director/inquiries.php"
+        });
+        return false;
+      }
+      return true;
+    }
+  });
 })();

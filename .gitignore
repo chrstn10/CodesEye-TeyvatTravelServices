@@ -1,0 +1,12 @@
+# Runtime files written by the app (throttle stamp). The .htaccess stays.
+storage/*
+!storage/.htaccess
+
+# Local and OS files
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# vendor/ is committed on purpose so a fresh clone works without
+# running composer install. See README.md > Dependencies.

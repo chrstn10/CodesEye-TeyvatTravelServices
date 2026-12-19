@@ -1,0 +1,27 @@
+# Primordial Haven — Apache settings (Laragon uses Apache by default).
+
+# Old static pages moved to PHP: send bookmarks and shared links to the new address.
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^(.*)/(index|mondstadt|liyue|inazuma|sumeru|fontaine|natlan|snezhnaya)\.html$ $1/$2.php
+</IfModule>
+
+DirectoryIndex index.php
+
+# No folder listings.
+Options -Indexes
+
+# Composer libraries are loaded by PHP only, never opened in the browser.
+<IfModule mod_alias.c>
+  RedirectMatch 404 ^(.*)/vendor/
+</IfModule>
+
+# Never serve hidden files (.git, .env), SQL dumps or Composer files.
+<FilesMatch "(^\.|\.sql$|^composer\.(json|lock)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

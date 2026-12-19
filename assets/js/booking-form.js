@@ -1,29 +1,39 @@
-/* Primordial Haven — Booking Form, shown in the site-wide pop-up.
-   Registered with PHModal (assets/js/form-modal.js), so it opens on top of
-   whatever page the visitor is on. Three steps inside one pop-up:
-     1. fill-up form -> 2. read-only confirmation -> 3. submitted notice
-   Entered values are kept in sessionStorage, so going Back or reloading
-   the page never wipes what the visitor typed. */
+/**
+ * Booking form, shown in the shared pop-up (registered with PHModal in
+ * form-modal.js).
+ *
+ * Three steps: 1. trip details -> 2. itemized invoice preview -> 3. booking
+ * reference. Customers must be logged in; guests go to the Log in pop-up
+ * first and come back here afterwards.
+ *
+ * Packages, departure dates, seats left and add-ons come from the database
+ * (window.PH_PACKAGES / PH_ADDONS, refreshed from api/packages.php each
+ * time the form opens). The server (api/booking.php) re-checks every value,
+ * recalculates every price and locks the departure while counting seats,
+ * so two people can never take the last seat at the same time.
+ */
 (function () {
   "use strict";
 
   var F = window.PHForms;
-  var PACKAGES = window.PH_PACKAGES;
   var DRAFT_KEY = "ph-booking-draft";
-  var REDIRECT_SECONDS = 5;
+  var MAX_SPECIAL = 500;
 
-  // The form's markup, built once per page the first time it opens.
+  // Markup for all three steps.
   var TEMPLATE = `
-  <!-- Step 1: fill-up form -->
-  <section class="form-card" id="booking-step-1" aria-labelledby="booking-step-1-title">
+  <!-- Step 1: trip details -->
+  <section class="form-card booking-card" id="booking-step-1" aria-labelledby="booking-step-1-title">
     <button type="button" class="form-close" data-modal-close aria-label="Close booking form">&times;</button>
     <header class="form-head">
-      <img class="form-logo" src="assets/img/logo-shadow-transparent.png" alt="Primordial Haven">
+      <img class="form-logo" src="${F.root()}assets/img/logo-shadow-transparent.png" alt="Primordial Haven">
       <h2 id="booking-step-1-title" tabindex="-1">Booking Form</h2>
     </header>
+    <ol class="form-steps" aria-label="Booking steps">
+      <li class="is-current" aria-current="step">Trip Details</li><li>Review Invoice</li><li>Done</li>
+    </ol>
 
     <form id="booking-form-el" class="form-body" novalidate>
-
+      <h3 class="form-subhead">Contact Person</h3>
       <fieldset class="field-group">
         <legend class="field-label">Name:<span class="req" aria-hidden="true">*</span></legend>
         <div class="field-row field-row-2">
@@ -41,110 +51,130 @@
           </div>
         </div>
       </fieldset>
+      <div class="field-row field-row-2">
+        <div class="field">
+          <label class="field-label" for="booking-email">Email Address:<span class="req" aria-hidden="true">*</span></label>
+          <input class="pill-input" type="email" id="booking-email" name="email" placeholder="example@email.com"
+                 autocomplete="email" maxlength="120" required aria-describedby="booking-email-error">
+          <p class="field-error" id="booking-email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="booking-phone">Phone Number:<span class="req" aria-hidden="true">*</span></label>
+          <input class="pill-input" type="tel" id="booking-phone" name="phone" placeholder="(+63) 9XX-XXX-XXXX"
+                 autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="booking-phone-error">
+          <p class="field-error" id="booking-phone-error" hidden></p>
+        </div>
+      </div>
 
+      <h3 class="form-subhead">Select Your Package</h3>
       <div class="field">
-        <label class="field-label" for="booking-email">Email Address:<span class="req" aria-hidden="true">*</span></label>
-        <input class="pill-input" type="email" id="booking-email" name="email" placeholder="example@email.com"
-               autocomplete="email" maxlength="120" required aria-describedby="booking-email-error">
-        <p class="field-error" id="booking-email-error" hidden></p>
+        <label class="field-label" for="booking-package-select">Package:<span class="req" aria-hidden="true">*</span></label>
+        <select class="pill-input pill-select" id="booking-package-select" name="package" required aria-describedby="booking-package-select-error">
+          <option value="" selected>Select a Package</option>
+        </select>
+        <p class="field-error" id="booking-package-select-error" hidden></p>
       </div>
 
       <div class="field">
-        <label class="field-label" for="booking-phone">Phone Number:<span class="req" aria-hidden="true">*</span></label>
-        <input class="pill-input" type="tel" id="booking-phone" name="phone" placeholder="(+63)9XX-XXX-XXXX"
-               autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="booking-phone-error">
-        <p class="field-error" id="booking-phone-error" hidden></p>
+        <label class="field-label" for="booking-slot">Departure Date:<span class="req" aria-hidden="true">*</span></label>
+        <select class="pill-input pill-select" id="booking-slot" name="slot" required aria-describedby="booking-slot-hint booking-slot-error" disabled>
+          <option value="">Choose a Package First</option>
+        </select>
+        <p class="field-hint" id="booking-slot-hint">Only dates with open seats can be picked. Sold-out dates are shown for reference.</p>
+        <p class="field-error" id="booking-slot-error" hidden></p>
       </div>
 
       <div class="field-row field-row-2 field-row-dates">
         <div class="field">
-          <label class="field-label" for="booking-check-in">Check in Date:<span class="req" aria-hidden="true">*</span></label>
-          <div class="date-wrap">
-            <input class="pill-input" type="text" id="booking-check-in" name="checkIn" placeholder="MM/DD/YYYY"
-                   inputmode="numeric" maxlength="10" required aria-describedby="booking-check-in-error">
-            <button type="button" class="date-btn date-clear" aria-label="Clear check-in date">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
-            </button>
-            <button type="button" class="date-btn" aria-label="Choose check-in date from a calendar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-            </button>
-            <input class="date-native" type="date" tabindex="-1" aria-hidden="true">
-          </div>
-          <p class="field-error" id="booking-check-in-error" hidden></p>
+          <label class="field-label" for="booking-check-in">Check In Date:</label>
+          <input class="pill-input" type="text" id="booking-check-in" placeholder="Pick a departure" readonly tabindex="-1">
         </div>
         <div class="field">
-          <label class="field-label" for="booking-check-out">Check out Date:<span class="req" aria-hidden="true">*</span></label>
-          <!-- Read-only: auto-filled from check-in + package -->
-          <input class="pill-input" type="text" id="booking-check-out" name="checkOut" placeholder="MM/DD/YYYY"
-                 maxlength="10" readonly required autocomplete="off"
-                 title="Filled in automatically from your check-in date and package"
-                 aria-describedby="booking-check-out-hint booking-check-out-error">
-          <span class="sr-only" id="booking-check-out-hint">Filled in automatically from your check-in date and package.</span>
-          <p class="field-error" id="booking-check-out-error" hidden></p>
+          <label class="field-label" for="booking-check-out">Check Out Date:</label>
+          <input class="pill-input" type="text" id="booking-check-out" placeholder="Filled in for you" readonly tabindex="-1"
+                 title="Check-in date plus the package's number of nights">
         </div>
       </div>
 
-      <h2 class="form-subhead">Select Your Package</h2>
-
-      <div class="field-row field-row-package">
-        <div class="field field-guests">
-          <label class="field-label" for="booking-guests">Number of Guests:<span class="req" aria-hidden="true">*</span></label>
+      <div class="field field-guests-row">
+        <label class="field-label" for="booking-guests">Number of Guests:<span class="req" aria-hidden="true">*</span></label>
+        <div class="stepper">
+          <button type="button" class="stepper-btn" data-step="-1" aria-label="One guest fewer">&minus;</button>
           <input class="pill-input" type="number" id="booking-guests" name="guests" min="1" max="50" step="1" value="1"
-                 inputmode="numeric" required aria-describedby="booking-guests-error">
-          <p class="field-error" id="booking-guests-error" hidden></p>
+                 inputmode="numeric" required aria-describedby="booking-guests-hint booking-guests-error">
+          <button type="button" class="stepper-btn" data-step="1" aria-label="One guest more">+</button>
         </div>
-        <div class="field field-package">
-          <label class="field-label" for="booking-package-select">Package:<span class="req" aria-hidden="true">*</span></label>
-          <select class="pill-input pill-select" id="booking-package-select" name="package" required aria-describedby="booking-package-select-error">
-            <option value="" disabled selected>Select a package</option>
-            <!-- Options are filled in from assets/js/packages.js -->
-          </select>
-          <p class="field-error" id="booking-package-select-error" hidden></p>
-        </div>
+        <p class="field-hint" id="booking-guests-hint"></p>
+        <p class="field-error" id="booking-guests-error" hidden></p>
       </div>
+
+      <fieldset class="field-group travelers" id="booking-travelers">
+        <legend class="form-subhead">Traveler Names</legend>
+        <p class="field-hint">Names as they appear on each traveler&rsquo;s ID. You can add birthdays and ID numbers later in My Bookings.</p>
+        <div id="booking-traveler-list"></div>
+        <p class="field-error" id="booking-travelers-error" hidden></p>
+      </fieldset>
+
+      <fieldset class="field-group addons" id="booking-addons" hidden>
+        <legend class="form-subhead">Additional Services <span class="opt">(optional)</span></legend>
+        <div id="booking-addon-list" class="addon-list"></div>
+      </fieldset>
+
+      <div class="field">
+        <label class="field-label" for="booking-special">Special Requests: <span class="opt">(optional)</span></label>
+        <textarea class="pill-input pill-textarea" id="booking-special" name="special" rows="3" maxlength="${MAX_SPECIAL}"
+                  placeholder="Dietary needs, room preferences, accessibility, celebrations..."
+                  aria-describedby="booking-special-error"></textarea>
+        <p class="field-error" id="booking-special-error" hidden></p>
+      </div>
+
+      <div class="booking-estimate" id="booking-estimate" aria-live="polite" hidden></div>
 
       <div class="form-actions form-actions-center">
-        <button type="submit" class="pill-btn pill-btn-gold">Next</button>
+        <button type="submit" class="pill-btn pill-btn-gold">Review Invoice</button>
       </div>
     </form>
   </section>
 
-  <!-- Step 2: confirmation (read-only) -->
-  <section class="form-card" id="booking-step-2" aria-labelledby="booking-step-2-title" hidden>
+  <!-- Step 2: itemized invoice preview -->
+  <section class="form-card booking-card" id="booking-step-2" aria-labelledby="booking-step-2-title" hidden>
     <button type="button" class="form-close" data-modal-close aria-label="Close booking form">&times;</button>
     <header class="form-head">
-      <img class="form-logo" src="assets/img/logo-shadow-transparent.png" alt="Primordial Haven">
-      <h2 id="booking-step-2-title" tabindex="-1">Booking Form</h2>
+      <img class="form-logo" src="${F.root()}assets/img/logo-shadow-transparent.png" alt="Primordial Haven">
+      <h2 id="booking-step-2-title" tabindex="-1">Review Your Booking</h2>
     </header>
+    <ol class="form-steps" aria-label="Booking steps">
+      <li class="is-done">Trip Details</li><li class="is-current" aria-current="step">Review Invoice</li><li>Done</li>
+    </ol>
 
     <div class="form-body">
-      <p class="confirm-intro">Please review your booking summary before submitting.</p>
-
-      <!-- Receipt-style summary: bold labels on the left, values on the right -->
       <div class="receipt">
-        <h3 class="receipt-title">Traveler Details</h3>
-        <dl class="receipt-rows">
-          <div class="receipt-row"><dt>Name</dt><dd data-confirm="name"></dd></div>
-          <div class="receipt-row"><dt>Email Address</dt><dd data-confirm="email"></dd></div>
-          <div class="receipt-row"><dt>Phone Number</dt><dd data-confirm="phone"></dd></div>
-        </dl>
-
-        <h3 class="receipt-title">Trip Details</h3>
+        <h3 class="receipt-title">Trip</h3>
         <dl class="receipt-rows">
           <div class="receipt-row"><dt>Package</dt><dd data-confirm="package"></dd></div>
           <div class="receipt-row"><dt>Duration</dt><dd data-confirm="duration"></dd></div>
-          <div class="receipt-row"><dt>Check in Date</dt><dd data-confirm="checkIn"></dd></div>
-          <div class="receipt-row"><dt>Check out Date</dt><dd data-confirm="checkOut"></dd></div>
-          <div class="receipt-row"><dt>Number of Guests</dt><dd data-confirm="guests"></dd></div>
+          <div class="receipt-row"><dt>Check In</dt><dd data-confirm="checkIn"></dd></div>
+          <div class="receipt-row"><dt>Check Out</dt><dd data-confirm="checkOut"></dd></div>
+          <div class="receipt-row"><dt>Travelers</dt><dd data-confirm="travelers"></dd></div>
         </dl>
 
-        <h3 class="receipt-title">Price Summary</h3>
+        <h3 class="receipt-title">Contact</h3>
         <dl class="receipt-rows">
-          <div class="receipt-row"><dt>Price per Person</dt><dd data-confirm="price"></dd></div>
-          <div class="receipt-row"><dt>Guests</dt><dd data-confirm="guestsTimes"></dd></div>
-          <div class="receipt-row receipt-total"><dt>Total Price</dt><dd data-confirm="total"></dd></div>
+          <div class="receipt-row"><dt>Name</dt><dd data-confirm="name"></dd></div>
+          <div class="receipt-row"><dt>Email</dt><dd data-confirm="email"></dd></div>
+          <div class="receipt-row"><dt>Phone</dt><dd data-confirm="phone"></dd></div>
+          <div class="receipt-row" data-confirm-row="special"><dt>Requests</dt><dd data-confirm="special"></dd></div>
         </dl>
+
+        <h3 class="receipt-title">Invoice Preview</h3>
+        <table class="invoice-lines">
+          <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col">Amount</th></tr></thead>
+          <tbody id="booking-invoice-lines"></tbody>
+          <tfoot><tr><th scope="row" colspan="3">Total</th><td id="booking-invoice-total"></td></tr></tfoot>
+        </table>
       </div>
+      <p class="confirm-intro">Your invoice number is issued when you submit. Full payment is due within
+      3 days, or 7 days before departure, whichever comes first. Seats are held while your booking is pending.</p>
 
       <p class="field-error form-error" id="booking-submit-error" role="alert" hidden></p>
 
@@ -155,35 +185,72 @@
     </div>
   </section>
 
-  <!-- Step 3: submission notice -->
-  <section class="form-card form-notice" id="booking-step-3" aria-labelledby="booking-step-3-title" hidden>
+  <!-- Step 3: booking reference -->
+  <section class="form-card form-notice booking-card" id="booking-step-3" aria-labelledby="booking-step-3-title" hidden>
     <button type="button" class="form-close" data-modal-close aria-label="Close booking form">&times;</button>
+    <div class="notice-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
     <h2 id="booking-step-3-title" tabindex="-1">Your booking has been submitted!</h2>
-    <p>Thank you for trusting us! Our team will review your travel details and contact you as soon as
-    possible for the next steps.</p>
-    <p class="notice-countdown">You will be redirected back to Homepage <span class="countdown-tail">in <span id="booking-countdown">5</span>s....</span></p>
-    <div class="form-actions form-actions-center">
-      <button type="button" class="pill-btn pill-btn-light" id="booking-okay-btn">Okay</button>
+    <p>Thank you for trusting Primordial Haven. Keep these references for your payment:</p>
+    <dl class="ref-grid">
+      <div><dt>Booking ID</dt><dd id="booking-ref"></dd></div>
+      <div><dt>Invoice No.</dt><dd id="booking-invoice"></dd></div>
+      <div><dt>Total</dt><dd id="booking-total"></dd></div>
+      <div><dt>Pay By</dt><dd id="booking-deadline"></dd></div>
+    </dl>
+    <div class="form-actions form-actions-split">
+      <button type="button" class="pill-btn pill-btn-light" id="booking-okay-btn">Close</button>
+      <a class="pill-btn pill-btn-gold" id="booking-view-link" href="#">View My Booking</a>
     </div>
   </section>
 `;
 
+  // Package and add-on data printed into the page by PHP.
+  function packages() { return window.PH_PACKAGES || []; }
+  function addons() { return window.PH_ADDONS || []; }
+
+  /** Finds a package by its slug, or null. */
   function pkgBySlug(slug) {
-    for (var i = 0; i < PACKAGES.length; i++) if (PACKAGES[i].slug === slug) return PACKAGES[i];
+    var list = packages();
+    for (var i = 0; i < list.length; i++) if (list[i].slug === slug) return list[i];
     return null;
   }
 
-  // Package nights: `nights` if set, else read from duration ("4 Nights" / "5 Days").
-  function nightsFor(p) {
-    if (typeof p.nights === "number" && p.nights > 0) return p.nights;
-    var text = String(p.duration || "");
-    var m = /(\d+)\s*nights?/i.exec(text);
-    if (m && +m[1] > 0) return +m[1];
-    m = /(\d+)\s*days?/i.exec(text);
-    if (m && +m[1] > 1) return +m[1] - 1;
-    return 1;
+  /** Finds a departure of package p by ID, or null. */
+  function slotById(p, id) {
+    if (!p) return null;
+    for (var i = 0; i < p.slots.length; i++) if (String(p.slots[i].id) === String(id)) return p.slots[i];
+    return null;
   }
 
+  /** Finds an add-on by ID, or null. */
+  function addonById(id) {
+    var list = addons();
+    for (var i = 0; i < list.length; i++) if (String(list[i].id) === String(id)) return list[i];
+    return null;
+  }
+
+  /** Departure label with its availability, e.g. "Sun, Dec 20, 2026 — 4 seats left". */
+  function slotLabel(s) {
+    var tail = {
+      soldout: " — Sold Out",
+      cutoff: " — Booking Closed",
+      few: " — Only " + s.seatsLeft + " seat" + (s.seatsLeft === 1 ? "" : "s") + " left",
+      open: " — " + s.seatsLeft + " seats left"
+    }[s.state] || "";
+    return s.label + tail;
+  }
+
+  /** Creates an element with an optional class and plain-text content. */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  /** Builds the form inside the pop-up and wires up its behavior; returns the PHModal hooks. */
   function mount(container, api) {
     container.innerHTML = TEMPLATE;
 
@@ -195,106 +262,269 @@
       lastName: $("last-name"),
       email: $("email"),
       phone: $("phone"),
-      checkIn: $("check-in"),
-      checkOut: $("check-out"),
+      package: $("package-select"),
+      slot: $("slot"),
       guests: $("guests"),
-      package: $("package-select")
+      special: $("special")
     };
+    var checkIn = $("check-in");
+    var checkOut = $("check-out");
+    var guestsHint = $("guests-hint");
+    var travelerList = $("traveler-list");
+    var travelersError = $("travelers-error");
+    var addonBox = $("addons");
+    var addonList = $("addon-list");
+    var estimate = $("estimate");
     var submitBtn = $("submit-btn");
     var submitError = $("submit-error");
-    var countdownEl = $("countdown");
 
-    var booking = null;    // the checked booking, kept between steps
-    var triedNext = false; // after the first "Next", errors update as you type
+    var booking = null;     // Checked values kept between steps.
+    var triedNext = false;
     var currentStep = 1;
+    var travelerNames = []; // [{first, last}], kept while the guest count changes.
 
-    /* ---------- Package dropdown ---------- */
+    F.setupPhoneField(fields.phone);
 
-    PACKAGES.forEach(function (p) {
-      var opt = document.createElement("option");
-      opt.value = p.slug;
-      opt.textContent = p.label;
-      fields.package.appendChild(opt);
-    });
+    /* ---------- Dropdowns ---------- */
+/** Fills the package dropdown, keeping the current choice if still offered. */
+    function fillPackages() {
+      var keep = fields.package.value;
+      while (fields.package.options.length > 1) fields.package.remove(1);
+      packages().forEach(function (p) {
+        var opt = el("option", "", p.label + " · " + p.duration + " · " + F.formatPHP(p.price) + "/pax");
+        opt.value = p.slug;
+        fields.package.appendChild(opt);
+      });
+      if (pkgBySlug(keep)) fields.package.value = keep;
+    }
 
-    /* ---------- Reading and checking the form ---------- */
+    /** Fills the departure dropdown for the chosen package. */
+    function fillSlots() {
+      var p = pkgBySlug(fields.package.value);
+      var keep = fields.slot.value;
+      fields.slot.innerHTML = "";
+      if (!p) {
+        fields.slot.appendChild(el("option", "", "Choose a package first")).value = "";
+        fields.slot.disabled = true;
+        return;
+      }
+      var open = p.slots.filter(function (s) { return s.bookable; });
+      var first = el("option", "", open.length ? "Select a Departure Date" : "No open departures right now");
+      first.value = "";
+      fields.slot.appendChild(first);
+      p.slots.forEach(function (s) {
+        var opt = el("option", "", slotLabel(s));
+        opt.value = s.id;
+        opt.disabled = !s.bookable;
+        fields.slot.appendChild(opt);
+      });
+      fields.slot.disabled = false;
+      var kept = slotById(p, keep);
+      if (kept && kept.bookable) fields.slot.value = keep;
+    }
 
+    /** Lists the add-ons as checkboxes. */
+    function fillAddons() {
+      addonList.innerHTML = "";
+      addons().forEach(function (a) {
+        var label = el("label", "addon-item");
+        var box = el("input");
+        box.type = "checkbox";
+        box.name = "addons";
+        box.value = a.id;
+        var text = el("span", "addon-text");
+        text.appendChild(el("strong", "", a.name));
+        if (a.description) text.appendChild(el("small", "", a.description));
+        var price = el("span", "addon-price", F.formatPHP(a.price) + (a.perPerson ? " / person" : " / booking"));
+        label.appendChild(box);
+        label.appendChild(text);
+        label.appendChild(price);
+        addonList.appendChild(label);
+      });
+      addonBox.hidden = addons().length === 0;
+    }
+
+    /** IDs of the ticked add-ons. */
+    function selectedAddonIds() {
+      return Array.prototype.filter.call(addonList.querySelectorAll("input:checked"), function (b) { return true; })
+        .map(function (b) { return Number(b.value); });
+    }
+
+    /* ---------- Travelers (one name row per guest) ---------- */
+
+    /** Reads the traveler name rows. */
+    function readTravelers() {
+      return Array.prototype.map.call(travelerList.querySelectorAll(".traveler-row"), function (row) {
+        return {
+          first: row.querySelector("[data-first]").value.trim(),
+          last: row.querySelector("[data-last]").value.trim()
+        };
+      });
+    }
+
+    /** Draws one name row per guest, keeping names already typed. */
+    function renderTravelers() {
+      var current = readTravelers();
+      current.forEach(function (t, i) { travelerNames[i] = t; });
+      var n = Math.max(1, Math.min(50, parseInt(fields.guests.value, 10) || 1));
+      travelerList.innerHTML = "";
+      for (var i = 0; i < n; i++) {
+        var row = el("div", "traveler-row");
+        var num = el("span", "traveler-num", String(i + 1));
+        num.setAttribute("aria-hidden", "true");
+        var first = el("input", "pill-input");
+        first.type = "text";
+        first.maxLength = 60;
+        first.placeholder = i === 0 ? "First Name (Lead Traveler)" : "First Name";
+        first.setAttribute("aria-label", "Traveler " + (i + 1) + " first name");
+        first.setAttribute("data-first", "");
+        var last = el("input", "pill-input");
+        last.type = "text";
+        last.maxLength = 60;
+        last.placeholder = "Last Name";
+        last.setAttribute("aria-label", "Traveler " + (i + 1) + " last name");
+        last.setAttribute("data-last", "");
+        var saved = travelerNames[i];
+        if (saved) {
+          first.value = saved.first;
+          last.value = saved.last;
+        } else if (i === 0) {
+          first.value = fields.firstName.value.trim();
+          last.value = fields.lastName.value.trim();
+        }
+        row.appendChild(num);
+        row.appendChild(first);
+        row.appendChild(last);
+        travelerList.appendChild(row);
+      }
+    }
+
+    /* ---------- Derived values ---------- */
+
+    /** Updates dates, guest limits and the estimate after the package or departure changes. */
+    function updateDerived() {
+      var p = pkgBySlug(fields.package.value);
+      var s = slotById(p, fields.slot.value);
+      checkIn.value = s ? s.label : "";
+      checkOut.value = s ? s.returnLabel : "";
+      var max = 50, min = 1;
+      if (p) {
+        min = p.minGuests;
+        max = p.maxGuests;
+        if (s) max = Math.min(max, s.seatsLeft);
+        guestsHint.textContent = "Group size for this package: " + p.minGuests + "–" + p.maxGuests +
+          (s ? " · " + s.seatsLeft + " seat" + (s.seatsLeft === 1 ? "" : "s") + " left on this date" : "");
+      } else {
+        guestsHint.textContent = "";
+      }
+      fields.guests.min = min;
+      fields.guests.max = Math.max(min, max);
+      renderEstimate();
+    }
+
+    /** Invoice lines for the form data: the package per guest plus each add-on. */
+    function invoiceLines(d) {
+      var p = pkgBySlug(d.package);
+      if (!p) return [];
+      var guests = Number(d.guests) || 0;
+      var lines = [{ name: p.label + " (" + p.duration + ")", qty: guests, price: p.price }];
+      d.addons.forEach(function (id) {
+        var a = addonById(id);
+        if (a) lines.push({ name: a.name, qty: a.perPerson ? guests : 1, price: a.price });
+      });
+      return lines;
+    }
+
+    /** Sum of all invoice lines. */
+    function total(lines) {
+      return lines.reduce(function (sum, l) { return sum + l.qty * l.price; }, 0);
+    }
+
+    /** Shows the running price estimate under the form. */
+    function renderEstimate() {
+      var d = readForm();
+      var p = pkgBySlug(d.package);
+      if (!p || !(Number(d.guests) > 0)) {
+        estimate.hidden = true;
+        return;
+      }
+      estimate.hidden = false;
+      estimate.textContent = "Estimated total: " + F.formatPHP(total(invoiceLines(d)));
+    }
+
+    /* ---------- Reading and checking ---------- */
+
+    /** Reads every field (text trimmed). */
     function readForm() {
       return {
         firstName: fields.firstName.value.trim(),
         lastName: fields.lastName.value.trim(),
         email: fields.email.value.trim(),
         phone: fields.phone.value.trim(),
-        checkIn: fields.checkIn.value.trim(),
-        checkOut: fields.checkOut.value.trim(),
+        package: fields.package.value,
+        slot: fields.slot.value,
         guests: fields.guests.value.trim(),
-        package: fields.package.value
+        special: fields.special.value.trim(),
+        travelers: readTravelers(),
+        addons: selectedAddonIds()
       };
     }
 
-    function fillForm(data) {
-      Object.keys(fields).forEach(function (key) {
-        if (data[key] !== undefined && data[key] !== null) fields[key].value = data[key];
-      });
-    }
+    var NAME = /^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'\-]*$/;
 
-    // Returns { fieldKey: "message" } for every problem found.
+    /** Checks the form like the server does; returns { field: message }. */
     function validate(d) {
       var errors = {};
       if (!d.firstName) errors.firstName = "Please enter your first name.";
+      else if (!NAME.test(d.firstName)) errors.firstName = "Use letters, spaces, apostrophes, hyphens and periods only.";
       if (!d.lastName) errors.lastName = "Please enter your last name.";
-
+      else if (!NAME.test(d.lastName)) errors.lastName = "Use letters, spaces, apostrophes, hyphens and periods only.";
       var emailMsg = F.emailError(d.email, true);
       if (emailMsg) errors.email = emailMsg;
       var phoneMsg = F.phoneError(d.phone, true);
       if (phoneMsg) errors.phone = phoneMsg;
 
-      var inDate = F.parseDate(d.checkIn);
-      var outDate = F.parseDate(d.checkOut);
-      if (!d.checkIn) errors.checkIn = "Please enter your check-in date.";
-      else if (!inDate) errors.checkIn = "Please use the format MM/DD/YYYY with a real date.";
-      else if (inDate < F.today()) errors.checkIn = "Check-in can't be in the past.";
-
-      // Check-out is auto-filled, so only flag it once check-in is valid.
-      if (!d.checkOut) {
-        if (inDate && !pkgBySlug(d.package)) errors.checkOut = "Fills in once you choose a package.";
-      }
-      else if (!outDate) errors.checkOut = "Please use the format MM/DD/YYYY with a real date.";
-      else if (inDate && outDate <= inDate) errors.checkOut = "Check-out must be after your check-in date.";
+      var p = pkgBySlug(d.package);
+      if (!p) errors.package = "Please choose a package.";
+      var s = slotById(p, d.slot);
+      if (p && !s) errors.slot = p.slots.some(function (x) { return x.bookable; })
+        ? "Please choose a departure date."
+        : "This package has no open departures. Please send us an inquiry instead.";
+      else if (s && !s.bookable) errors.slot = "That date is no longer available. Please choose another.";
 
       var n = Number(d.guests);
       if (!d.guests) errors.guests = "Please enter the number of guests.";
       else if (!Number.isInteger(n) || n < 1) errors.guests = "Number of guests must be a whole number, at least 1.";
-      else if (n > 50) errors.guests = "For groups over 50, please send us an inquiry instead.";
+      else if (p && n < p.minGuests) errors.guests = "This package needs at least " + p.minGuests + " guests.";
+      else if (p && n > p.maxGuests) errors.guests = "This package allows up to " + p.maxGuests + " guests per booking.";
+      else if (s && n > s.seatsLeft) errors.guests = "Only " + s.seatsLeft + " seat" + (s.seatsLeft === 1 ? "" : "s") + " left on this date.";
 
-      if (!d.package || !pkgBySlug(d.package)) errors.package = "Please choose a package.";
+      var badTraveler = d.travelers.some(function (t) {
+        return !t.first || !t.last || !NAME.test(t.first) || !NAME.test(t.last);
+      });
+      if (badTraveler) errors.travelers = "Please enter a first and last name (letters only) for every traveler.";
+
+      if (d.special.length > MAX_SPECIAL) errors.special = "Please keep special requests under " + MAX_SPECIAL + " characters.";
       return errors;
     }
 
+    /** Shows field errors, including the travelers list. */
     function showErrors(errors) {
       F.showErrors(fields, errors);
+      travelersError.textContent = errors.travelers || "";
+      travelersError.hidden = !errors.travelers;
+      travelerList.classList.toggle("has-error", !!errors.travelers);
     }
 
-    // Check-out = check-in + package nights; empty if either is missing.
-    function updateCheckOut() {
-      var inDate = F.parseDate(fields.checkIn.value);
-      var p = pkgBySlug(fields.package.value);
-      var next = "";
-      if (inDate && p) {
-        next = F.formatDate(new Date(inDate.getFullYear(), inDate.getMonth(), inDate.getDate() + nightsFor(p)));
-      }
-      if (fields.checkOut.value !== next) {
-        fields.checkOut.value = next;
-        if (!triedNext) F.clearError(fields.checkOut);
-      }
-    }
-
+    /** Saves the form and current step so nothing is lost on close or reload. */
     function saveDraft(step) {
-      F.save(DRAFT_KEY, { data: readForm(), step: step });
+      var d = readForm();
+      F.save(DRAFT_KEY, { data: d, step: step });
     }
 
     /* ---------- Steps ---------- */
 
+    /** Shows step n, labels the dialog with its heading and moves focus there. */
     function showStep(n) {
       currentStep = n;
       Object.keys(steps).forEach(function (k) { steps[k].hidden = Number(k) !== n; });
@@ -304,28 +534,40 @@
       heading.focus({ preventScroll: true });
     }
 
+    /** Fills step 2 with the trip summary and itemized invoice. */
     function renderConfirmation(d) {
       var p = pkgBySlug(d.package);
-      var guests = Number(d.guests);
+      var s = slotById(p, d.slot);
       var values = {
+        package: p.label,
+        duration: p.duration,
+        checkIn: s.label,
+        checkOut: s.returnLabel,
+        travelers: d.travelers.map(function (t) { return t.first + " " + t.last; }).join(", "),
         name: d.firstName + " " + d.lastName,
         email: d.email,
         phone: F.formatPhone(d.phone),
-        checkIn: d.checkIn,
-        checkOut: d.checkOut,
-        guests: String(guests),
-        package: p.label,
-        duration: p.duration,
-        price: F.formatPHP(p.price),
-        guestsTimes: "× " + guests,
-        total: F.formatPHP(p.price * guests)
+        special: d.special || "None"
       };
       Object.keys(values).forEach(function (key) {
-        // textContent: whatever was typed is shown as plain text, never as HTML
+        // textContent: typed text is always shown as plain text, never HTML.
         steps[2].querySelector('[data-confirm="' + key + '"]').textContent = values[key];
       });
+      var body = $("invoice-lines");
+      body.innerHTML = "";
+      var lines = invoiceLines(d);
+      lines.forEach(function (l) {
+        var tr = el("tr");
+        tr.appendChild(el("td", "", l.name));
+        tr.appendChild(el("td", "", String(l.qty)));
+        tr.appendChild(el("td", "", F.formatPHP(l.price)));
+        tr.appendChild(el("td", "", F.formatPHP(l.qty * l.price)));
+        body.appendChild(tr);
+      });
+      $("invoice-total").textContent = F.formatPHP(total(lines));
     }
 
+    /** Validates step 1 and moves to step 2; returns false if there are errors. */
     function goToConfirm() {
       var d = readForm();
       if (Object.keys(validate(d)).length) return false;
@@ -342,35 +584,61 @@
       triedNext = true;
       var errors = validate(readForm());
       showErrors(errors);
-      var firstBad = F.firstInvalid(fields, errors);
-      if (firstBad) {
-        firstBad.focus();
+      if (Object.keys(errors).length) {
+        var bad = F.firstInvalid(fields, errors) || travelerList.querySelector("input");
+        if (errors.travelers && !F.firstInvalid(fields, errors)) {
+          bad = Array.prototype.filter.call(travelerList.querySelectorAll("input"), function (i) { return !i.value.trim(); })[0] || bad;
+        }
+        if (bad) bad.focus();
         return;
       }
       goToConfirm();
     });
 
-    // Save as they type; once they've pressed Next, keep the errors current.
     ["input", "change"].forEach(function (type) {
       form.addEventListener(type, function (e) {
-        if (e.target === fields.checkIn || e.target === fields.package) updateCheckOut();
+        if (e.target === fields.package && type === "change") {
+          fillSlots();
+          var p = pkgBySlug(fields.package.value);
+          if (p && Number(fields.guests.value) < p.minGuests) fields.guests.value = p.minGuests;
+          renderTravelers();
+        }
+        if (e.target === fields.guests) renderTravelers();
+        if ((e.target === fields.firstName || e.target === fields.lastName) && travelerList.querySelector(".traveler-row")) {
+          // Keep traveler 1 in sync with the contact name until it's edited separately.
+          var row = travelerList.querySelector(".traveler-row");
+          var t1 = travelerNames[0];
+          var f = row.querySelector("[data-first]"), l = row.querySelector("[data-last]");
+          if (!t1 || (t1.first === f.value && t1.last === l.value)) {
+            if (e.target === fields.firstName) f.value = fields.firstName.value.trim();
+            else l.value = fields.lastName.value.trim();
+            travelerNames[0] = { first: f.value, last: l.value };
+          }
+        }
+        updateDerived();
         saveDraft(1);
         if (triedNext) showErrors(validate(readForm()));
       });
     });
 
-    // Check a field as soon as the visitor leaves it (only if they typed something).
     Object.keys(fields).forEach(function (key) {
       fields[key].addEventListener("blur", function () {
-        if (!fields[key].value.trim() && !triedNext) return;
+        var v = fields[key].value.trim();
+        if ((!v || v === "(+63) 9") && !triedNext) return;
         var errors = validate(readForm());
         if (errors[key]) F.setError(fields[key], errors[key]);
         else F.clearError(fields[key]);
       });
     });
 
-    Array.prototype.forEach.call(container.querySelectorAll(".date-wrap"), function (wrap) {
-      F.setupDateField(wrap, function (input) { input.dispatchEvent(new Event("blur")); });
+    // − / + buttons around the guest count.
+    Array.prototype.forEach.call(container.querySelectorAll(".stepper-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        var n = (parseInt(fields.guests.value, 10) || 0) + Number(btn.getAttribute("data-step"));
+        var min = Number(fields.guests.min) || 1, max = Number(fields.guests.max) || 50;
+        fields.guests.value = Math.max(min, Math.min(max, n));
+        fields.guests.dispatchEvent(new Event("input", { bubbles: true }));
+      });
     });
 
     $("back-btn").addEventListener("click", function () {
@@ -378,57 +646,60 @@
       showStep(1);
     });
 
-    /* ---------- Submitting ----------
-       There's no backend yet, so this only pretends to send the booking.
-       To save bookings for real later, replace the body of sendBooking()
-       with a request to your server, for example:
-
-         return fetch("/api/bookings", {
-           method: "POST",
-           headers: { "Content-Type": "application/json" },
-           body: JSON.stringify(payload)
-         }).then(function (res) {
-           if (!res.ok) throw new Error("Server responded " + res.status);
-         });
-
-       The server would then validate the data again and insert it into
-       your database (for example a "bookings" table with these columns). */
-    function sendBooking(payload) {
-      return new Promise(function (resolve) { setTimeout(resolve, 400); });
-    }
+    /* ---------- Submitting to api/booking.php ---------- */
 
     submitBtn.addEventListener("click", function () {
       if (!booking) return;
-      var p = pkgBySlug(booking.package);
-      var guests = Number(booking.guests);
       var payload = {
         firstName: booking.firstName,
         lastName: booking.lastName,
         email: booking.email,
         phone: F.formatPhone(booking.phone),
-        checkIn: booking.checkIn,
-        checkOut: booking.checkOut,
-        guests: guests,
-        package: p.slug,
-        pricePerPerson: p.price,
-        totalPrice: p.price * guests,
-        submittedAt: new Date().toISOString()
+        package: booking.package,
+        slotId: Number(booking.slot),
+        guests: Number(booking.guests),
+        travelers: booking.travelers,
+        addons: booking.addons,
+        special: booking.special
       };
-
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
       submitError.hidden = true;
 
-      sendBooking(payload).then(function () {
-        F.remove(DRAFT_KEY);
-        booking = null;
-        triedNext = false;
-        form.reset();
-        showErrors({});
-        showStep(3);
-        startCountdown();
+      F.postJSON("api/booking.php", payload).then(function (res) {
+        var b = res.body;
+        if (b.ok) {
+          F.remove(DRAFT_KEY);
+          booking = null;
+          triedNext = false;
+          travelerNames = [];
+          form.reset();
+          showErrors({});
+          $("ref").textContent = b.booking.ref;
+          $("invoice").textContent = b.booking.invoice;
+          $("total").textContent = F.formatPHP(b.booking.total);
+          $("deadline").textContent = b.booking.deadlineLabel;
+          $("view-link").href = F.root() + "account/booking.php?ref=" + encodeURIComponent(b.booking.ref);
+          showStep(3);
+          return;
+        }
+        if (res.status === 401) {
+          api.close();
+          window.PHModal.open("login", { message: "Your session ended. Please log in again to finish booking.", next: { form: "booking", package: payload.package } });
+          return;
+        }
+        // Seats changed or a field was rejected: go back to step 1 and show why.
+        if (b.refresh) refreshPackages();
+        if (b.errors && Object.keys(b.errors).length) {
+          showStep(1);
+          showErrors(b.errors);
+          var bad = F.firstInvalid(fields, b.errors);
+          if (bad) bad.focus();
+        }
+        submitError.textContent = b.message || "Sorry, we couldn't save your booking. Please try again.";
+        submitError.hidden = false;
       }).catch(function () {
-        submitError.textContent = "Sorry, we couldn't send your booking. Please try again, or contact us through the details in the footer.";
+        submitError.textContent = "We couldn't reach the server. Check that Laragon is running, then try again.";
         submitError.hidden = false;
       }).then(function () {
         submitBtn.disabled = false;
@@ -436,47 +707,68 @@
       });
     });
 
-    /* ---------- Step 3: countdown back to the homepage (shared, form-utils.js) ---------- */
+    /** Closes the pop-up without asking. */
+    function close() {
+      api.close();
+    }
+    $("okay-btn").addEventListener("click", close);
 
-    var stopCountdown = function () {};
-
-    function goHome() {
-      stopCountdown();
-      F.goHome(api);
+    // Loads the latest seats left (another traveler may have just booked).
+    function refreshPackages() {
+      return F.getJSON("api/packages.php").then(function (data) {
+        if (data && data.packages) {
+          window.PH_PACKAGES = data.packages;
+          window.PH_ADDONS = data.addons || window.PH_ADDONS;
+          fillPackages();
+          fillSlots();
+          updateDerived();
+        }
+      }).catch(function () { /* Offline or server error: keep the data printed into the page. */ });
     }
 
-    function startCountdown() {
-      stopCountdown();
-      stopCountdown = F.startCountdown(countdownEl, REDIRECT_SECONDS, goHome);
-    }
-
-    $("okay-btn").addEventListener("click", goHome);
+    fillPackages();
+    fillAddons();
 
     /* ---------- What the pop-up calls ---------- */
 
     return {
-      // options.package: preselect this nation (from data-package or #book=liyue).
       open: function (options) {
-        stopCountdown();
+        var session = window.PH_SESSION || {};
         if (currentStep === 3) currentStep = 1;
         var saved = F.load(DRAFT_KEY);
-        if (saved && saved.data) fillForm(saved.data);
+        var d = saved && saved.data ? saved.data : {};
+
+        fields.firstName.value = d.firstName || session.firstName || "";
+        fields.lastName.value = d.lastName || session.lastName || "";
+        fields.email.value = d.email || session.email || "";
+        fields.phone.value = d.phone || session.phone || "";
+        F.fixPhone(fields.phone);
+        fields.special.value = d.special || "";
+        travelerNames = d.travelers || [];
 
         var theme = document.body.getAttribute("data-theme") || "";
-        var preselect = pkgBySlug(options.package || "") ? options.package : (pkgBySlug(theme) ? theme : "");
-        if (preselect) fields.package.value = preselect;
-        updateCheckOut();
+        var pick = pkgBySlug(options.package || "") ? options.package : (d.package || (pkgBySlug(theme) ? theme : ""));
+        fields.package.value = pkgBySlug(pick) ? pick : "";
+        fillSlots();
+        if (d.slot && d.package === fields.package.value) {
+          var s = slotById(pkgBySlug(d.package), d.slot);
+          if (s && s.bookable) fields.slot.value = d.slot;
+        }
+        var p = pkgBySlug(fields.package.value);
+        fields.guests.value = d.guests || (p ? p.minGuests : 1);
+        Array.prototype.forEach.call(addonList.querySelectorAll("input"), function (box) {
+          box.checked = (d.addons || []).indexOf(Number(box.value)) !== -1;
+        });
+        renderTravelers();
+        updateDerived();
+        submitError.hidden = true;
 
-        // Closed on the confirmation step? Reopen there if it's still valid.
         if (!(saved && saved.step === 2 && goToConfirm())) showStep(1);
+        refreshPackages();
       },
       onClose: function () {
-        // Closing on the submitted notice just stops the countdown and
-        // leaves the visitor on the page they were on.
-        stopCountdown();
         if (currentStep === 3) currentStep = 1;
       },
-      // Close confirmation (form-modal.js); skipped on the submitted notice.
       askBeforeClose: function () {
         return currentStep !== 3;
       },
@@ -487,7 +779,9 @@
         F.remove(DRAFT_KEY);
         booking = null;
         triedNext = false;
+        travelerNames = [];
         form.reset();
+        renderTravelers();
         showErrors({});
         submitError.hidden = true;
         currentStep = 1;
@@ -495,5 +789,28 @@
     };
   }
 
-  window.PHModal.register("booking", { mount: mount });
+  // Customers only: guests log in first, Directors are told to use the portal.
+  window.PHModal.register("booking", {
+    mount: mount,
+    guard: function (options) {
+      var session = window.PH_SESSION || {};
+      if (!session.loggedIn) {
+        window.PHModal.open("login", {
+          message: "Please log in or create an account to book a trip. We’ll bring you right back to your booking.",
+          next: { form: "booking", package: (options && options.package) || "" }
+        });
+        return false;
+      }
+      if (session.role === "director") {
+        window.PHDirectorNotice({
+          title: "Directors can’t book trips",
+          message: "You’re logged in as the Director, so booking is turned off for this account. Manage customer bookings, seats and payments in the Director Portal.",
+          ok: "Open Director Portal",
+          href: "director/index.php"
+        });
+        return false;
+      }
+      return true;
+    }
+  });
 })();
